@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { animate, AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { animate, AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { CircuitPhoto } from "@/lib/circuits";
 import { livery } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
@@ -140,7 +141,7 @@ export function PillNav() {
 /** Kept name for older imports. */
 export const AppNav = PillNav;
 
-export function Footer() {
+export function Footer({ photo }: { photo?: CircuitPhoto | null }) {
   return (
     <footer className="relative z-[1] mx-auto flex max-w-[1440px] flex-col gap-3 px-4 pb-10 pt-6 text-[13px] text-dim md:flex-row md:items-end md:justify-between md:px-8">
       <p className="max-w-2xl">
@@ -148,23 +149,31 @@ export function Footer() {
         Jolpica API. Predictions are model estimates, not betting advice.
       </p>
       <p className="max-w-md md:text-right">
-        3D car: “F1 2026 concept” by{" "}
+        3D: 2026 team cars by{" "}
+        <a className="underline hover:text-foreground" href="https://sketchfab.com/Tyler_Dave" rel="noreferrer" target="_blank">
+          Dave Love (Tyler_Dave)
+        </a>
+        , “F1 2026 concept” by{" "}
         <a className="underline hover:text-foreground" href="https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42" rel="noreferrer" target="_blank">
           Qvist_Designs
+        </a>{" "}
+        and “F1 helmet” by{" "}
+        <a className="underline hover:text-foreground" href="https://sketchfab.com/3d-models/f1-helmet-6f8b2128689f4dbfaed289eb5dd4b911" rel="noreferrer" target="_blank">
+          SABLE
         </a>
-        ,{" "}
+        , all{" "}
         <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">
           CC BY 4.0
         </a>
-        , repainted. Photo: “Yas Marina circuit by night” by{" "}
-        <a className="underline hover:text-foreground" href="https://commons.wikimedia.org/wiki/File:Yas_Marina_circuit_by_night.jpg" rel="noreferrer" target="_blank">
-          JiteshJagadish
+        , compressed; the concept car and helmet repainted. Team names and liveries belong to their owners. Photo: “{photo?.title ?? "Yas Marina circuit by night"}” by{" "}
+        <a className="underline hover:text-foreground" href={photo?.page ?? "https://commons.wikimedia.org/wiki/File:Yas_Marina_circuit_by_night.jpg"} rel="noreferrer" target="_blank">
+          {photo?.author ?? "JiteshJagadish"}
         </a>
         ,{" "}
-        <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/2.0" rel="noreferrer" target="_blank">
-          CC BY 2.0
+        <a className="underline hover:text-foreground" href={photo?.licenseUrl || "https://creativecommons.org/licenses/by/2.0"} rel="noreferrer" target="_blank">
+          {photo?.license ?? "CC BY 2.0"}
         </a>
-        , darkened. Circuit outlines:{" "}
+        , darkened. Flags: flag-icons (MIT). Circuit outlines:{" "}
         <a className="underline hover:text-foreground" href="https://github.com/bacinger/f1-circuits" rel="noreferrer" target="_blank">
           bacinger/f1-circuits
         </a>
@@ -174,13 +183,68 @@ export function Footer() {
   );
 }
 
-export function Page({ children, className, accent }: { children: ReactNode; className?: string; accent?: string }) {
+/** A thin red line along the top that fills as you scroll down the page. */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const x = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 });
+  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-[var(--signal)] shadow-[0_0_10px_var(--signal)]" style={{ scaleX: x }} />;
+}
+
+/**
+ * The fixed backdrop: a photo (the circuit's own on race pages) that drifts
+ * slowly and settles as you scroll, with the country's flag as a soft wash of colour.
+ */
+export function Backdrop({ photo, flag, hero }: { photo?: string | null; flag?: string | null; hero?: boolean }) {
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 2000], [0, reduce ? 0 : -90]);
+  const scale = useTransform(scrollY, [0, 1200], [reduce ? 1 : 1.08, 1]);
+  return (
+    <div aria-hidden className={cn("track-backdrop", hero && "is-hero", photo && "has-photo")}>
+      <motion.div
+        key={photo ?? "default"}
+        className="track-photo"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
+        style={{ y, scale, ...(photo ? { backgroundImage: `url("${photo}")` } : {}) }}
+      />
+      {flag && (
+        <motion.img
+          key={flag}
+          src={flag}
+          alt=""
+          className="track-flag"
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 1.6, ease: [0.23, 1, 0.32, 1] }}
+        />
+      )}
+    </div>
+  );
+}
+
+export function Page({
+  children,
+  className,
+  accent,
+  photo,
+  flag,
+}: {
+  children: ReactNode;
+  className?: string;
+  accent?: string;
+  /** Circuit photo for race pages, with its credit. */
+  photo?: CircuitPhoto | null;
+  flag?: string | null;
+}) {
   return (
     <div
       className={cn("grain relative min-h-screen text-foreground", accent ? "team-stage" : "night-stage")}
       style={accent ? ({ "--accent": accent } as React.CSSProperties) : undefined}
     >
-      <div aria-hidden className="track-backdrop" />
+      <ScrollProgress />
+      <Backdrop photo={photo?.src} flag={flag} />
       <PillNav />
       <motion.main
         initial={{ opacity: 0 }}
@@ -190,7 +254,7 @@ export function Page({ children, className, accent }: { children: ReactNode; cla
       >
         {children}
       </motion.main>
-      <Footer />
+      <Footer photo={photo} />
     </div>
   );
 }
@@ -250,10 +314,10 @@ export function Reveal({
   return (
     <C
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.9, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      initial={reduce ? false : { opacity: 0, y: 48, filter: "blur(10px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 1, delay: i * 0.07, ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
     </C>
@@ -336,8 +400,15 @@ export function Panel({
   children: ReactNode;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
   return (
-    <section className={cn("glass min-w-0 rounded-3xl p-5 md:p-7", className)}>
+    <motion.section
+      initial={reduce ? false : { opacity: 0, y: 56, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
+      className={cn("glass min-w-0 rounded-3xl p-5 md:p-7", className)}
+    >
       {(title || action) && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -348,7 +419,7 @@ export function Panel({
         </div>
       )}
       {children}
-    </section>
+    </motion.section>
   );
 }
 
@@ -441,5 +512,36 @@ export function Meter({ value, color = "var(--foreground)", className }: { value
         transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
       />
     </div>
+  );
+}
+
+/** A display headline whose words rise from behind a mask, one after another. */
+export function Title({ children, className, delay = 0 }: { children: string; className?: string; delay?: number }) {
+  const reduce = useReducedMotion();
+  const lines = children.split("\n");
+  let w = 0;
+  return (
+    <h1 className={cn("display", className)} aria-label={children.replace(/\n/g, " ")}>
+      {lines.map((line, li) => (
+        <span key={li} aria-hidden className="block">
+          {line.split(" ").map((word, wi, arr) => {
+            const k = w++;
+            return (
+              <span key={wi} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                <motion.span
+                  className="inline-block"
+                  initial={reduce ? false : { y: "105%" }}
+                  animate={{ y: "0%" }}
+                  transition={{ duration: 0.95, delay: delay + k * 0.06, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  {word}
+                  {wi < arr.length - 1 ? "\u00a0" : ""}
+                </motion.span>
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </h1>
   );
 }

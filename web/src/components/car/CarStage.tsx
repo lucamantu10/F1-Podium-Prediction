@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 
 const MODEL = "/models/f1-2026.glb";
+/** Length the livery cars are scaled to, matching the plain car so the cameras fit both. */
+const CAR_LENGTH = 5.1;
 const WHEEL_RADIUS = 0.36;
 
 export type CarView = "hero" | "three-quarter" | "side";
@@ -140,12 +142,61 @@ function useCar(accent: string, markings: CarMarkings) {
   }, [scene, accent, number, code, team]);
 }
 
+/** A team's own car with its real livery: only centred, turned nose-left and scaled. */
+function useLiveryCar(src: string) {
+  const { scene } = useGLTF(src, false, true);
+  return useMemo(() => {
+    const car = scene.clone(true);
+    car.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh) mesh.frustumCulled = false;
+    });
+    const root = new THREE.Group();
+    const turn = new THREE.Group();
+    turn.add(car);
+    root.add(turn);
+    // Point the long side along x with the nose to -x, as the plain car is.
+    let box = new THREE.Box3().setFromObject(car);
+    let size = box.getSize(new THREE.Vector3());
+    if (size.z > size.x) turn.rotation.y = Math.PI / 2;
+    turn.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(turn);
+    size = box.getSize(new THREE.Vector3());
+    const s = CAR_LENGTH / size.x;
+    turn.scale.setScalar(s);
+    turn.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(turn);
+    const c = box.getCenter(new THREE.Vector3());
+    turn.position.set(-c.x, -box.min.y, -c.z);
+    return { root, wheels: [] as THREE.Object3D[] };
+  }, [scene]);
+}
+
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 const DRIVE_IN = 2.6;
 const DISTANCE = 15;
 
-function Car({ accent, yaw, drift, entrance, markings }: { accent: string; yaw: number; drift: boolean; entrance: boolean; markings: CarMarkings }) {
-  const { root, wheels } = useCar(accent, markings);
+function PlainCar(props: { accent: string; yaw: number; drift: boolean; entrance: boolean; markings: CarMarkings }) {
+  const car = useCar(props.accent, props.markings);
+  return <Moving {...props} car={car} />;
+}
+
+function LiveryCar({ src, flip = true, ...props }: { src: string; flip?: boolean; yaw: number; drift: boolean; entrance: boolean }) {
+  const car = useLiveryCar(src);
+  return <Moving {...props} yaw={props.yaw + (flip ? Math.PI : 0)} car={car} />;
+}
+
+function Moving({
+  car: { root, wheels },
+  yaw,
+  drift,
+  entrance,
+}: {
+  car: { root: THREE.Object3D; wheels: THREE.Object3D[] };
+  yaw: number;
+  drift: boolean;
+  entrance: boolean;
+}) {
   const turn = useRef<THREE.Group>(null);
   const travel = useRef<THREE.Group>(null);
   const started = useRef<number | null>(null);
@@ -182,6 +233,24 @@ function Fit({ view }: { view: CarView }) {
   return null;
 }
 
+/** A night studio built from light strips, so nothing is fetched from a CDN. */
+export function Studio() {
+  return (
+    <>
+      <ambientLight intensity={0.15} />
+      <spotLight position={[4, 7, 5]} angle={0.5} penumbra={1} intensity={60} />
+      <Environment resolution={256} frames={1}>
+        <color attach="background" args={["#020203"]} />
+        <Lightformer form="rect" intensity={6} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[12, 1.6, 1]} />
+        <Lightformer form="rect" intensity={3} position={[0, 5, -3]} rotation-x={Math.PI / 2} scale={[10, 0.5, 1]} />
+        <Lightformer form="rect" intensity={2.2} position={[-7, 1.5, 2]} rotation-y={Math.PI / 2} scale={[8, 0.7, 1]} />
+        <Lightformer form="rect" intensity={1.6} position={[7, 1.2, -2]} rotation-y={-Math.PI / 2} scale={[8, 0.5, 1]} />
+        <Lightformer form="ring" color="#ff2b22" intensity={5} position={[6, 0.6, -4]} scale={2} />
+      </Environment>
+    </>
+  );
+}
+
 export default function CarStage({
   accent,
   view,
@@ -189,6 +258,7 @@ export default function CarStage({
   drift,
   entrance = false,
   markings = {},
+  src,
 }: {
   accent: string;
   view: CarView;
@@ -196,6 +266,8 @@ export default function CarStage({
   drift: boolean;
   entrance?: boolean;
   markings?: CarMarkings;
+  /** A team's own car model; without it the plain car is painted in `accent`. */
+  src?: string | null;
 }) {
   const v = VIEWS[view];
   return (
@@ -207,19 +279,13 @@ export default function CarStage({
       onCreated={({ camera }) => camera.lookAt(0, 0.55, 0)}
     >
       <Fit view={view} />
-      <ambientLight intensity={0.15} />
-      <spotLight position={[4, 7, 5]} angle={0.5} penumbra={1} intensity={60} />
-      {/* A night studio built from light strips, so nothing is fetched from a CDN. */}
-      <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#020203"]} />
-        <Lightformer form="rect" intensity={6} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[12, 1.6, 1]} />
-        <Lightformer form="rect" intensity={3} position={[0, 5, -3]} rotation-x={Math.PI / 2} scale={[10, 0.5, 1]} />
-        <Lightformer form="rect" intensity={2.2} position={[-7, 1.5, 2]} rotation-y={Math.PI / 2} scale={[8, 0.7, 1]} />
-        <Lightformer form="rect" intensity={1.6} position={[7, 1.2, -2]} rotation-y={-Math.PI / 2} scale={[8, 0.5, 1]} />
-        <Lightformer form="ring" color="#ff2b22" intensity={5} position={[6, 0.6, -4]} scale={2} />
-      </Environment>
+      <Studio />
       <PresentationControls global={false} cursor snap polar={[0, 0]} azimuth={[-Math.PI, Math.PI]} speed={1.4}>
-        <Car accent={accent} yaw={v.yaw} drift={drift} entrance={entrance} markings={markings} />
+        {src ? (
+          <LiveryCar src={src} yaw={v.yaw} drift={drift} entrance={entrance} />
+        ) : (
+          <PlainCar accent={accent} yaw={v.yaw} drift={drift} entrance={entrance} markings={markings} />
+        )}
       </PresentationControls>
       <ContactShadows position={[0, 0.001, 0]} opacity={0.85} scale={entrance ? 40 : 14} blur={2.4} far={3} resolution={512} frames={drift ? Infinity : 1} />
     </Canvas>

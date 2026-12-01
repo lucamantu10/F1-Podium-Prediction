@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { CircuitMap } from "@/components/CircuitMap";
+import { flagFor, useCircuitPhoto } from "@/lib/circuits";
 import {
   Btn,
   LoadState,
@@ -9,6 +10,7 @@ import {
   Reveal,
   Select,
   StatChip,
+  Title,
 } from "@/components/kit";
 import { Conditions, DEFAULT_SCENARIO } from "@/components/predict/Conditions";
 import { Generation } from "@/components/predict/Generation";
@@ -92,6 +94,8 @@ function Predict() {
   const seasonQ = useData<SeasonFile>(ref ? `seasons/${ref.year}.json` : null);
   const race = raceQ.data;
   const model = mdl.data;
+  const photo = useCircuitPhoto(race?.circuit);
+  const flag = flagFor(race?.circuit.country);
 
   // A shared link opens straight into the workspace with its scenario.
   const shared = useMemo(() => decodeScenario(search), [search]);
@@ -182,20 +186,27 @@ function Predict() {
         : "predicted without knowing the result";
 
   return (
-    <Page>
+    <Page photo={photo} flag={flag}>
       <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-end">
-        <Reveal>
-          <p className="text-[14px] text-muted-foreground">
+        <div key={race.raceId}>
+          <p className="flex items-center gap-3 text-[14px] text-muted-foreground">
+            {flag && (
+              <img
+                src={flag}
+                alt={race.circuit.country ?? ""}
+                className="h-5 w-[26px] rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.15)]"
+              />
+            )}
             {race.year} season, round {race.round}
           </p>
-          <h1 className="display mt-3 text-[clamp(48px,7.6vw,128px)]">
+          <Title className="mt-3 text-[clamp(48px,7.6vw,128px)]">
             {race.name.replace(" Grand Prix", "")}
-          </h1>
+          </Title>
           <p className="mt-3 text-[16px] text-muted-foreground">
             {race.circuit.name}
             {race.circuit.location ? `, ${race.circuit.location}` : ""}
           </p>
-        </Reveal>
+        </div>
         <Reveal i={1}>
           <CircuitMap circuit={race.circuit} className="mb-5" />
           <div className="flex flex-wrap items-end gap-3">

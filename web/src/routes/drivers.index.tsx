@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { LoadState, Page, Portrait, Reveal, Segmented, Stripe } from "@/components/kit";
+import {
+  LoadState,
+  Page,
+  Portrait,
+  Reveal,
+  Segmented,
+  Stripe,
+  Title,
+} from "@/components/kit";
 import { useData, type DriverSummary } from "@/lib/data";
 import { livery } from "@/lib/teams";
 
@@ -8,7 +16,11 @@ export const Route = createFileRoute("/drivers/")({
   head: () => ({
     meta: [
       { title: "Drivers — Lights Out" },
-      { name: "description", content: "Every Formula 1 driver since 2014 with starts, wins and podiums." },
+      {
+        name: "description",
+        content:
+          "Every Formula 1 driver since 2014 with starts, wins and podiums.",
+      },
     ],
   }),
   component: Drivers,
@@ -19,8 +31,16 @@ type Sort = "wins" | "podiums" | "starts" | "name";
 function DriverCard({ d }: { d: DriverSummary }) {
   const l = livery(d.team);
   return (
-    <Link to="/drivers/$id" params={{ id: String(d.driverId) }} className="glass lift group relative flex min-h-52 flex-col justify-between overflow-hidden rounded-3xl p-5">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: l.primary }} />
+    <Link
+      to="/drivers/$id"
+      params={{ id: String(d.driverId) }}
+      className="glass lift group relative flex min-h-52 flex-col justify-between overflow-hidden rounded-3xl p-5"
+    >
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1"
+        style={{ background: l.primary }}
+      />
       <span
         aria-hidden
         className="display stat pointer-events-none absolute -right-2 -top-4 select-none text-[120px] opacity-25 transition-opacity duration-300 group-hover:opacity-50"
@@ -59,16 +79,30 @@ function Drivers() {
   const list = useMemo(() => {
     const t = s.trim().toLowerCase();
     return (q.data ?? [])
-      .filter((d) => (show === "all" || d.active || t) && (!t || d.name.toLowerCase().includes(t) || d.code?.toLowerCase().includes(t) || d.team?.toLowerCase().includes(t)))
-      .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b[sort] - a[sort] || b.podiums - a.podiums));
+      .filter(
+        (d) =>
+          (show === "all" || d.active || t) &&
+          (!t ||
+            d.name.toLowerCase().includes(t) ||
+            d.code?.toLowerCase().includes(t) ||
+            d.team?.toLowerCase().includes(t)),
+      )
+      .sort((a, b) =>
+        sort === "name"
+          ? a.name.localeCompare(b.name)
+          : b[sort] - a[sort] || b.podiums - a.podiums,
+      );
   }, [q.data, s, show, sort]);
   return (
     <Page>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <Reveal>
-          <h1 className="display text-[clamp(44px,7vw,112px)]">Drivers</h1>
+          <Title className="text-[clamp(44px,7vw,112px)]">Drivers</Title>
         </Reveal>
-        <Link to="/compare" className="glass lift rounded-full px-5 py-2.5 text-[14px]">
+        <Link
+          to="/compare"
+          className="glass lift rounded-full px-5 py-2.5 text-[14px]"
+        >
           Compare two drivers
         </Link>
       </div>
@@ -109,7 +143,9 @@ function Drivers() {
         {!q.data ? (
           <LoadState error={q.error} onRetry={() => q.refetch()} rows={8} />
         ) : list.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">No driver matches “{s}”. Try a surname or a three-letter code.</p>
+          <p className="py-16 text-center text-muted-foreground">
+            No driver matches “{s}”. Try a surname or a three-letter code.
+          </p>
         ) : show === "active" && !s.trim() ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((d) => (
@@ -128,7 +164,9 @@ function Drivers() {
                   <Portrait number={d.number} team={d.team} />
                   <span>
                     <span className="block font-semibold">{d.name}</span>
-                    <span className="text-[13px] text-muted-foreground md:hidden">{d.team}</span>
+                    <span className="text-[13px] text-muted-foreground md:hidden">
+                      {d.team}
+                    </span>
                   </span>
                   <span className="hidden items-center gap-2 text-[14px] text-muted-foreground md:flex">
                     <Stripe team={d.team} />
@@ -142,8 +180,13 @@ function Drivers() {
                       ["Podiums", d.podiums],
                     ] as const
                   ).map(([k, v], j) => (
-                    <span key={k} className={`stat text-right ${j < 2 ? "hidden md:block" : ""}`}>
-                      <span className="block font-sans text-[11px] text-dim">{k}</span>
+                    <span
+                      key={k}
+                      className={`stat text-right ${j < 2 ? "hidden md:block" : ""}`}
+                    >
+                      <span className="block font-sans text-[11px] text-dim">
+                        {k}
+                      </span>
                       {v}
                     </span>
                   ))}

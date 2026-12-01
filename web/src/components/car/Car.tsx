@@ -1,5 +1,6 @@
 import { MotionGlobalConfig, useReducedMotion } from "framer-motion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { carModel } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 import { CarSilhouette } from "./CarSilhouette";
 import type { CarMarkings, CarView } from "./CarStage";
@@ -24,6 +25,7 @@ export function Car({
   label,
   entrance,
   markings,
+  team,
 }: {
   accent?: string;
   view?: CarView;
@@ -32,7 +34,10 @@ export function Car({
   /** Drive in from the side when first shown. */
   entrance?: boolean;
   markings?: CarMarkings;
+  /** Show the team's own car (real livery) when we have its model. */
+  team?: string | null;
 }) {
+  const src = carModel(team);
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [gl] = useState(hasWebGL);
@@ -56,7 +61,7 @@ export function Car({
     <div ref={ref} className={cn("aspect-[16/9] w-full", className)} role="img" aria-label={label ?? "Formula car, drag to turn it"}>
       {gl ? (
         <Suspense fallback={fallback}>
-          <Stage accent={accent} view={view} active={visible} drift={!reduce && !MotionGlobalConfig.skipAnimations} entrance={entrance} markings={markings} />
+          <Stage accent={accent} view={view} active={visible} drift={!reduce && !MotionGlobalConfig.skipAnimations} entrance={entrance} markings={markings} src={src} />
         </Suspense>
       ) : (
         fallback

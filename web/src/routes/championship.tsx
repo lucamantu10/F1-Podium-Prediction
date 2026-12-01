@@ -1,17 +1,42 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDeferredValue, useMemo, useState } from "react";
-import { LoadState, Meter, Page, Panel, Reveal, Segmented, StatChip, StatusPill, Stripe } from "@/components/kit";
+import {
+  LoadState,
+  Meter,
+  Page,
+  Panel,
+  Reveal,
+  Segmented,
+  StatChip,
+  StatusPill,
+  Stripe,
+  Title,
+} from "@/components/kit";
 import { Conditions, DEFAULT_SCENARIO } from "@/components/predict/Conditions";
 import { fmtDate, pct, useData, type FullModel } from "@/lib/data";
-import { simulateChampionship, type DriverOdds, type Standing, type TeamStanding } from "@/lib/season";
-import { paramsFor, type Circuit, type RaceFile, type Scenario } from "@/lib/simulator";
+import {
+  simulateChampionship,
+  type DriverOdds,
+  type Standing,
+  type TeamStanding,
+} from "@/lib/season";
+import {
+  paramsFor,
+  type Circuit,
+  type RaceFile,
+  type Scenario,
+} from "@/lib/simulator";
 import { livery } from "@/lib/teams";
 
 export const Route = createFileRoute("/championship")({
   head: () => ({
     meta: [
       { title: "Championship simulator — Lights Out" },
-      { name: "description", content: "Play out the rest of the Formula 1 season 10,000 times: title odds, final positions and projected points." },
+      {
+        name: "description",
+        content:
+          "Play out the rest of the Formula 1 season 10,000 times: title odds, final positions and projected points.",
+      },
     ],
   }),
   component: Championship,
@@ -28,9 +53,16 @@ type ChampionshipFile = {
 };
 
 /** Sequential scale, one hue: more likely = brighter. */
-const heat = (p: number) => `rgba(244,244,245,${p < 0.005 ? 0 : 0.06 + Math.min(1, p) * 0.94})`;
+const heat = (p: number) =>
+  `rgba(244,244,245,${p < 0.005 ? 0 : 0.06 + Math.min(1, p) * 0.94})`;
 
-function PositionGrid({ drivers, places }: { drivers: DriverOdds[]; places: number }) {
+function PositionGrid({
+  drivers,
+  places,
+}: {
+  drivers: DriverOdds[];
+  places: number;
+}) {
   const [hover, setHover] = useState<{ d: DriverOdds; p: number } | null>(null);
   return (
     <div>
@@ -50,7 +82,11 @@ function PositionGrid({ drivers, places }: { drivers: DriverOdds[]; places: numb
             {drivers.map((d) => (
               <tr key={d.driverId}>
                 <th scope="row" className="text-left font-normal">
-                  <Link to="/drivers/$id" params={{ id: String(d.driverId) }} className="flex items-center gap-2 py-1 text-[14px] hover:underline">
+                  <Link
+                    to="/drivers/$id"
+                    params={{ id: String(d.driverId) }}
+                    className="flex items-center gap-2 py-1 text-[14px] hover:underline"
+                  >
                     <Stripe team={d.team} className="h-4" />
                     <span className="stat w-9">{d.code}</span>
                     <span className="stat text-dim">{d.points}</span>
@@ -63,7 +99,10 @@ function PositionGrid({ drivers, places }: { drivers: DriverOdds[]; places: numb
                       key={p}
                       onMouseEnter={() => setHover({ d, p })}
                       className="stat h-9 rounded-md text-center"
-                      style={{ background: heat(v), color: v > 0.5 ? "#0a0a0b" : "var(--foreground)" }}
+                      style={{
+                        background: heat(v),
+                        color: v > 0.5 ? "#0a0a0b" : "var(--foreground)",
+                      }}
                     >
                       {v >= 0.005 ? Math.round(v * 100) : ""}
                     </td>
@@ -74,7 +113,10 @@ function PositionGrid({ drivers, places }: { drivers: DriverOdds[]; places: numb
           </tbody>
         </table>
       </div>
-      <p className="mt-3 min-h-5 text-[13px] text-muted-foreground" aria-live="polite">
+      <p
+        className="mt-3 min-h-5 text-[13px] text-muted-foreground"
+        aria-live="polite"
+      >
         {hover
           ? `${hover.d.name} finishes the season P${hover.p + 1} in ${pct(hover.d.positions[hover.p] ?? 0, 1)} of simulations.`
           : "Numbers are percentages. Hover a cell for the exact figure."}
@@ -97,7 +139,15 @@ function Championship() {
   const result = useMemo(() => {
     if (!c || !model || !race || c.remaining.length === 0) return null;
     return simulateChampionship(
-      { entries: race.entries, params: paramsFor(model, race), features: model.features, drivers: c.drivers, teams: c.teams, rounds: c.remaining.length, pointsSystem: c.pointsSystem },
+      {
+        entries: race.entries,
+        params: paramsFor(model, race),
+        features: model.features,
+        drivers: c.drivers,
+        teams: c.teams,
+        rounds: c.remaining.length,
+        pointsSystem: c.pointsSystem,
+      },
       { ...live, seed: c.year },
     );
   }, [c, model, race, live]);
@@ -106,7 +156,11 @@ function Championship() {
   if (err || !c || !model || !race)
     return (
       <Page>
-        <LoadState error={err} onRetry={() => (champ.refetch(), mdl.refetch(), raceQ.refetch())} rows={6} />
+        <LoadState
+          error={err}
+          onRetry={() => (champ.refetch(), mdl.refetch(), raceQ.refetch())}
+          rows={6}
+        />
       </Page>
     );
 
@@ -115,9 +169,16 @@ function Championship() {
   const left = c.remaining.length * c.pointsSystem[0];
   const secured = leader && second && leader.points - second.points > left;
   const top = result?.drivers.slice(0, 10) ?? [];
-  const byPoints = result ? [...result.drivers].sort((a, b) => b.expectedPoints - a.expectedPoints).slice(0, 10) : [];
+  const byPoints = result
+    ? [...result.drivers]
+        .sort((a, b) => b.expectedPoints - a.expectedPoints)
+        .slice(0, 10)
+    : [];
   const maxPts = Math.max(1, ...byPoints.map((d) => d.range[1]));
-  const changed = scenario.chaos !== 1 || !!scenario.reliability || !!scenario.retired?.length;
+  const changed =
+    scenario.chaos !== 1 ||
+    !!scenario.reliability ||
+    !!scenario.retired?.length;
 
   return (
     <Page accent={livery(leader?.team).primary}>
@@ -125,7 +186,11 @@ function Championship() {
         <p className="text-[14px] text-muted-foreground">
           {c.year} season after round {c.afterRound}
         </p>
-        <h1 className="display mt-3 text-[clamp(44px,7vw,112px)]">{secured ? "The title is settled. The rest is not." : "Who takes the title?"}</h1>
+        <Title className="mt-3 text-[clamp(44px,7vw,112px)]">
+          {secured
+            ? "The title is settled.\nThe rest is not."
+            : "Who takes the title?"}
+        </Title>
         <p className="mt-6 max-w-[62ch] text-[17px] text-muted-foreground">
           {c.remaining.length === 0
             ? "The season is complete."
@@ -134,18 +199,39 @@ function Championship() {
       </Reveal>
 
       <div className="mt-8 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-        <StatChip value={leader ? `${leader.code} ${leader.points}` : "–"} label="championship leader" />
-        <StatChip value={leader && second ? `+${leader.points - second.points}` : "–"} label={`gap to ${second?.code ?? "second"}`} />
+        <StatChip
+          value={leader ? `${leader.code} ${leader.points}` : "–"}
+          label="championship leader"
+        />
+        <StatChip
+          value={leader && second ? `+${leader.points - second.points}` : "–"}
+          label={`gap to ${second?.code ?? "second"}`}
+        />
         <StatChip value={left} label="points still to win" />
-        <StatChip value={c.remaining.length} label={c.remaining.map((r) => r.name.replace(" Grand Prix", "")).join(", ") || "no races left"} />
+        <StatChip
+          value={c.remaining.length}
+          label={
+            c.remaining
+              .map((r) => r.name.replace(" Grand Prix", ""))
+              .join(", ") || "no races left"
+          }
+        />
       </div>
 
       {result && (
         <>
           <div className="mt-10">
-            <Conditions scenario={scenario} onChange={setScenario} entries={race.entries} />
+            <Conditions
+              scenario={scenario}
+              onChange={setScenario}
+              entries={race.entries}
+            />
             {changed && (
-              <button type="button" onClick={() => setScenario(DEFAULT_SCENARIO)} className="mt-3 text-[13px] text-muted-foreground underline hover:text-foreground">
+              <button
+                type="button"
+                onClick={() => setScenario(DEFAULT_SCENARIO)}
+                className="mt-3 text-[13px] text-muted-foreground underline hover:text-foreground"
+              >
                 Reset to the model as trained
               </button>
             )}
@@ -168,7 +254,10 @@ function Championship() {
               }
             >
               <ol className="space-y-4">
-                {(table === "drivers" ? result.drivers.slice(0, 6) : result.teams.slice(0, 6)).map((r) => {
+                {(table === "drivers"
+                  ? result.drivers.slice(0, 6)
+                  : result.teams.slice(0, 6)
+                ).map((r) => {
                   const team = "team" in r ? r.team : r.name;
                   return (
                     <li key={"driverId" in r ? r.driverId : r.constructorId}>
@@ -176,9 +265,13 @@ function Championship() {
                         <span className="flex items-center gap-2 text-[15px]">
                           <Stripe team={team} className="h-4" />
                           <span className="font-semibold">{r.name}</span>
-                          <span className="stat text-[13px] text-dim">{r.points} pts</span>
+                          <span className="stat text-[13px] text-dim">
+                            {r.points} pts
+                          </span>
                         </span>
-                        <span className="stat text-[18px]">{pct(r.title, r.title > 0 && r.title < 0.1 ? 1 : 0)}</span>
+                        <span className="stat text-[18px]">
+                          {pct(r.title, r.title > 0 && r.title < 0.1 ? 1 : 0)}
+                        </span>
                       </div>
                       <Meter value={r.title} color={livery(team).primary} />
                     </li>
@@ -193,32 +286,62 @@ function Championship() {
               )}
             </Panel>
 
-            <Panel title="Where everyone finishes" hint="The chance of each final championship position, for the ten drivers most likely to be at the front.">
-              <PositionGrid drivers={[...top].sort((a, b) => b.expectedPoints - a.expectedPoints)} places={10} />
+            <Panel
+              title="Where everyone finishes"
+              hint="The chance of each final championship position, for the ten drivers most likely to be at the front."
+            >
+              <PositionGrid
+                drivers={[...top].sort(
+                  (a, b) => b.expectedPoints - a.expectedPoints,
+                )}
+                places={10}
+              />
             </Panel>
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-[3fr_2fr]">
-            <Panel title="Projected final points" hint="Solid: points already scored. The band runs from a poor finish to the season (1 in 10) to a strong one (9 in 10).">
+            <Panel
+              title="Projected final points"
+              hint="Solid: points already scored. The band runs from a poor finish to the season (1 in 10) to a strong one (9 in 10)."
+            >
               <ol className="space-y-3">
                 {byPoints.map((d) => {
                   const col = livery(d.team).primary;
                   return (
-                    <li key={d.driverId} className="grid grid-cols-[3rem_1fr_7.5rem] items-center gap-3 text-[13px]">
+                    <li
+                      key={d.driverId}
+                      className="grid grid-cols-[3rem_1fr_7.5rem] items-center gap-3 text-[13px]"
+                    >
                       <span className="stat">{d.code}</span>
                       <span className="relative h-2 rounded-full bg-white/[0.06]">
-                        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(d.points / maxPts) * 100}%`, background: col }} />
+                        <span
+                          className="absolute inset-y-0 left-0 rounded-full"
+                          style={{
+                            width: `${(d.points / maxPts) * 100}%`,
+                            background: col,
+                          }}
+                        />
                         <span
                           className="absolute inset-y-0 rounded-full transition-[left,width] duration-500 ease-[var(--ease-out)]"
-                          style={{ left: `${(d.range[0] / maxPts) * 100}%`, width: `${Math.max(0.6, ((d.range[1] - d.range[0]) / maxPts) * 100)}%`, background: col, opacity: 0.45 }}
+                          style={{
+                            left: `${(d.range[0] / maxPts) * 100}%`,
+                            width: `${Math.max(0.6, ((d.range[1] - d.range[0]) / maxPts) * 100)}%`,
+                            background: col,
+                            opacity: 0.45,
+                          }}
                         />
                         <span
                           className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--background)] bg-foreground transition-[left] duration-500 ease-[var(--ease-out)]"
-                          style={{ left: `${(d.expectedPoints / maxPts) * 100}%` }}
+                          style={{
+                            left: `${(d.expectedPoints / maxPts) * 100}%`,
+                          }}
                         />
                       </span>
                       <span className="stat text-right text-muted-foreground">
-                        <span className="text-foreground">{Math.round(d.expectedPoints)}</span> ({d.range[0]}–{d.range[1]})
+                        <span className="text-foreground">
+                          {Math.round(d.expectedPoints)}
+                        </span>{" "}
+                        ({d.range[0]}–{d.range[1]})
                       </span>
                     </li>
                   );
@@ -228,13 +351,19 @@ function Championship() {
 
             <Panel
               title={secured ? "The fight for second" : "The run-in"}
-              hint={secured ? "Chance of finishing the season as runner-up." : "Remaining rounds and how often the drivers' title is mathematically decided by the end of each."}
+              hint={
+                secured
+                  ? "Chance of finishing the season as runner-up."
+                  : "Remaining rounds and how often the drivers' title is mathematically decided by the end of each."
+              }
             >
               {secured ? (
                 <>
                   <ol className="space-y-4">
                     {[...result.drivers]
-                      .sort((x, y) => (y.positions[1] ?? 0) - (x.positions[1] ?? 0))
+                      .sort(
+                        (x, y) => (y.positions[1] ?? 0) - (x.positions[1] ?? 0),
+                      )
                       .slice(0, 5)
                       .map((d) => (
                         <li key={d.driverId}>
@@ -242,29 +371,51 @@ function Championship() {
                             <span className="flex items-center gap-2">
                               <Stripe team={d.team} className="h-4" />
                               <span className="font-semibold">{d.name}</span>
-                              <span className="stat text-[12px] text-dim">{d.points} pts</span>
+                              <span className="stat text-[12px] text-dim">
+                                {d.points} pts
+                              </span>
                             </span>
-                            <span className="stat">{pct(d.positions[1] ?? 0)}</span>
+                            <span className="stat">
+                              {pct(d.positions[1] ?? 0)}
+                            </span>
                           </div>
-                          <Meter value={d.positions[1] ?? 0} color={livery(d.team).primary} />
+                          <Meter
+                            value={d.positions[1] ?? 0}
+                            color={livery(d.team).primary}
+                          />
                         </li>
                       ))}
                   </ol>
                   <p className="mt-5 text-[13px] text-muted-foreground">
-                    Still to run: {c.remaining.map((r) => `${r.name.replace(" Grand Prix", "")} (${fmtDate(r.date)})`).join(", ")}.
+                    Still to run:{" "}
+                    {c.remaining
+                      .map(
+                        (r) =>
+                          `${r.name.replace(" Grand Prix", "")} (${fmtDate(r.date)})`,
+                      )
+                      .join(", ")}
+                    .
                   </p>
                 </>
               ) : (
                 <ol className="space-y-4">
                   {c.remaining.map((r, i) => {
-                    const cum = result.decidedAfter.slice(0, i + 1).reduce((a, b) => a + b, 0);
+                    const cum = result.decidedAfter
+                      .slice(0, i + 1)
+                      .reduce((a, b) => a + b, 0);
                     return (
                       <li key={r.round}>
                         <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[14px]">
                           <span>
-                            <span className="stat mr-2 text-dim">R{r.round}</span>
-                            <span className="font-semibold">{r.name.replace(" Grand Prix", "")}</span>
-                            <span className="ml-2 text-[12px] text-dim">{fmtDate(r.date)}</span>
+                            <span className="stat mr-2 text-dim">
+                              R{r.round}
+                            </span>
+                            <span className="font-semibold">
+                              {r.name.replace(" Grand Prix", "")}
+                            </span>
+                            <span className="ml-2 text-[12px] text-dim">
+                              {fmtDate(r.date)}
+                            </span>
                           </span>
                           <span className="stat">{pct(cum)}</span>
                         </div>
@@ -274,7 +425,10 @@ function Championship() {
                   })}
                 </ol>
               )}
-              <p className="mt-5 text-[12px] text-dim">Every remaining race uses the next race's entry list and form. Sprint races are not included.</p>
+              <p className="mt-5 text-[12px] text-dim">
+                Every remaining race uses the next race's entry list and form.
+                Sprint races are not included.
+              </p>
             </Panel>
           </div>
         </>

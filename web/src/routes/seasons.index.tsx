@@ -16,5 +16,7 @@ function LatestSeason() {
       </Page>
     );
   const year = q.data.nextRace?.year ?? q.data.latestRace.year;
-  return <Navigate to="/seasons/$year" params={{ year: String(year) }} replace />;
+  return (
+    <Navigate to="/seasons/$year" params={{ year: String(year) }} replace />
+  );
 }

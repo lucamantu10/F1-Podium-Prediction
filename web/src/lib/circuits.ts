@@ -37,3 +37,32 @@ export function useCircuitShape(circuit: Circuit | null | undefined) {
   });
   return q.data ? matchCircuit(q.data, circuit) : null;
 }
+
+/** Country names as the race data spells them, to ISO codes for the flag files in public/flags. */
+const COUNTRY: Record<string, string> = {
+  Australia: "au", Malaysia: "my", Bahrain: "bh", China: "cn", Spain: "es", Monaco: "mc", Canada: "ca", Austria: "at",
+  UK: "gb", Germany: "de", Hungary: "hu", Belgium: "be", Italy: "it", Singapore: "sg", Japan: "jp", Russia: "ru",
+  USA: "us", "United States": "us", Brazil: "br", UAE: "ae", Mexico: "mx", Azerbaijan: "az", France: "fr",
+  Portugal: "pt", Turkey: "tr", Netherlands: "nl", Qatar: "qa", "Saudi Arabia": "sa",
+};
+
+export function flagFor(country: string | null | undefined) {
+  const code = country ? COUNTRY[country] : undefined;
+  return code ? `/flags/${code}.svg` : null;
+}
+
+export type CircuitPhoto = { src: string; title: string; author: string; license: string; licenseUrl: string; page: string };
+
+/** A photo of the circuit (Wikimedia Commons, see public/circuit-photos.json), if we have one. */
+export function useCircuitPhoto(circuit: Circuit | null | undefined) {
+  const q = useQuery({
+    queryKey: ["circuit-photos"],
+    queryFn: async () => {
+      const res = await fetch("/circuit-photos.json");
+      if (!res.ok) throw new Error(`Could not load circuit photos (${res.status})`);
+      return res.json() as Promise<Record<string, CircuitPhoto>>;
+    },
+    staleTime: Infinity,
+  });
+  return circuit && q.data ? (q.data[circuit.name] ?? null) : null;
+}

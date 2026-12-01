@@ -1,0 +1,242 @@
+{
+ "Yas Marina Circuit": {
+  "src": "/img/track-night.jpg",
+  "title": "Yas Marina circuit by night",
+  "author": "JiteshJagadish",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yas_Marina_circuit_by_night.jpg"
+ },
+ "Albert Park Grand Prix Circuit": {
+  "src": "/img/circuits/albert-park-grand-prix-circuit.webp",
+  "title": "2014 Melbourne Grand Prix (From Eureka Skydeck)",
+  "author": "Chris Phutully",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2014_Melbourne_Grand_Prix_(From_Eureka_Skydeck).jpg"
+ },
+ "Sepang International Circuit": {
+  "src": "/img/circuits/sepang-international-circuit.webp",
+  "title": "Sepang tribune",
+  "author": "Postmortem at Russian Wikipedia",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Sepang_tribune.jpg"
+ },
+ "Bahrain International Circuit": {
+  "src": "/img/circuits/bahrain-international-circuit.webp",
+  "title": "Bahrain-International-Circuit-curve-19-vip-tower",
+  "author": "Sjrake",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bahrain-International-Circuit-curve-19-vip-tower.JPG"
+ },
+ "Shanghai International Circuit": {
+  "src": "/img/circuits/shanghai-international-circuit.webp",
+  "title": "V8 racing 002",
+  "author": "sjiong",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:V8_racing_002.jpg"
+ },
+ "Circuit de Barcelona-Catalunya": {
+  "src": "/img/circuits/circuit-de-barcelona-catalunya.webp",
+  "title": "Circuit de Catalunya, Barcelona (Ank Kumar) 01",
+  "author": "Ank Kumar",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Circuit_de_Catalunya,_Barcelona_(Ank_Kumar)_01.jpg"
+ },
+ "Circuit de Monaco": {
+  "src": "/img/circuits/circuit-de-monaco.webp",
+  "title": "2005 Monaco GP2, Monaco Grand Prix Support Race, Monte Carlo, 21st May",
+  "author": "Interceptor73",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2005_Monaco_GP2,_Monaco_Grand_Prix_Support_Race,_Monte_Carlo,_21st_May.jpg"
+ },
+ "Circuit Gilles Villeneuve": {
+  "src": "/img/circuits/circuit-gilles-villeneuve.webp",
+  "title": "Circuit Gilles Villeneuve NAPA 200",
+  "author": "Tsunami330",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Circuit_Gilles_Villeneuve_NAPA_200.JPG"
+ },
+ "Red Bull Ring": {
+  "src": "/img/circuits/red-bull-ring.webp",
+  "title": "Red Bull Ring, April 18, 2018 SkySat",
+  "author": "Planet Labs, Inc.",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Bull_Ring,_April_18,_2018_SkySat.jpg"
+ },
+ "Silverstone Circuit": {
+  "src": "/img/circuits/silverstone-circuit.webp",
+  "title": "Silverstone Circuit, UK (Ank Kumar, Infosys Limited) 04",
+  "author": "Ank Kumar",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Silverstone_Circuit,_UK_(Ank_Kumar,_Infosys_Limited)_04.jpg"
+ },
+ "Hockenheimring": {
+  "src": "/img/circuits/hockenheimring.webp",
+  "title": "Hockenheimring, Hockenheim (P1100589)",
+  "author": "Matti Blume",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Hockenheimring,_Hockenheim_(P1100589).jpg"
+ },
+ "Hungaroring": {
+  "src": "/img/circuits/hungaroring.webp",
+  "title": "Hungaroring, Mogyoród 13",
+  "author": "Ank Kumar",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hungaroring,_Mogyor%C3%B3d_13.jpg"
+ },
+ "Circuit de Spa-Francorchamps": {
+  "src": "/img/circuits/circuit-de-spa-francorchamps.webp",
+  "title": "2022 4 Hours of Spa-Francorchamps - Circuit",
+  "author": "United Autosports",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2022_4_Hours_of_Spa-Francorchamps_-_Circuit.jpg"
+ },
+ "Autodromo Nazionale di Monza": {
+  "src": "/img/circuits/autodromo-nazionale-di-monza.webp",
+  "title": "Autodromo Nazionale di Monza, Italy (Ank Kumar) 06",
+  "author": "Ank Kumar",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Autodromo_Nazionale_di_Monza,_Italy_(Ank_Kumar)_06.jpg"
+ },
+ "Marina Bay Street Circuit": {
+  "src": "/img/circuits/marina-bay-street-circuit.webp",
+  "title": "Singapore (SG), Marina Bay Street Circuit, F1 Pit Building -- 2019 -- 4478",
+  "author": "Dietmar Rabich",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Singapore_(SG),_Marina_Bay_Street_Circuit,_F1_Pit_Building_--_2019_--_4478.jpg"
+ },
+ "Suzuka Circuit": {
+  "src": "/img/circuits/suzuka-circuit.webp",
+  "title": "Suzuka Circuit Pit Building",
+  "author": "Tokumeigakarinoaoshima",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Suzuka_Circuit_Pit_Building.jpg"
+ },
+ "Sochi Autodrom": {
+  "src": "/img/circuits/sochi-autodrom.webp",
+  "title": "Sochi adler aerial view 2018 15",
+  "author": "Arne Müseler",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Sochi_adler_aerial_view_2018_15.jpg"
+ },
+ "Circuit of the Americas": {
+  "src": "/img/circuits/circuit-of-the-americas.webp",
+  "title": "Circuit of the americas cota (52781066233)",
+  "author": "Zach Catanzareti Photo",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Circuit_of_the_americas_cota_(52781066233).jpg"
+ },
+ "Autódromo José Carlos Pace": {
+  "src": "/img/circuits/autodromo-jose-carlos-pace.webp",
+  "title": "Vista aérea del Autódromo José Carlos Pace 05",
+  "author": "ProtoplasmaKid",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Aut%C3%B3dromo_Jos%C3%A9_Carlos_Pace_05.jpg"
+ },
+ "Autódromo Hermanos Rodríguez": {
+  "src": "/img/circuits/autodromo-hermanos-rodr-guez.webp",
+  "title": "Vista aérea del Autódromo Hermanos Rodríguez 01",
+  "author": "ProtoplasmaKid",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_del_Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez_01.jpg"
+ },
+ "Baku City Circuit": {
+  "src": "/img/circuits/baku-city-circuit.webp",
+  "title": "Four Seasons Hotel Baku during 2019 Formula-1 Azerbaijan Grand Prix",
+  "author": "Press Service of the President of the Republic of Azerbaijan",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Four_Seasons_Hotel_Baku_during_2019_Formula-1_Azerbaijan_Grand_Prix.jpg"
+ },
+ "Circuit Paul Ricard": {
+  "src": "/img/circuits/circuit-paul-ricard.webp",
+  "title": "Paul Ricard entrée stands",
+  "author": "Baptiste vialatte",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Paul_Ricard_entr%C3%A9e_stands.JPG"
+ },
+ "Autodromo Internazionale del Mugello": {
+  "src": "/img/circuits/autodromo-internazionale-del-mugello.webp",
+  "title": "Mugello circuit gare in corso",
+  "author": "Anna.Massini",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mugello_circuit_gare_in_corso.jpg"
+ },
+ "Nürburgring": {
+  "src": "/img/circuits/nurburgring.webp",
+  "title": "13-07-13 ADAC Truck GP 05 Cleaning trucks",
+  "author": "Achim Raschka (talk)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:13-07-13_ADAC_Truck_GP_05_Cleaning_trucks.jpg"
+ },
+ "Autódromo Internacional do Algarve": {
+  "src": "/img/circuits/autodromo-internacional-do-algarve.webp",
+  "title": "Autódromo Internacional do Algarve - Portimão - Portugal 🇵🇹 (53656876708)",
+  "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aut%C3%B3dromo_Internacional_do_Algarve_-_Portim%C3%A3o_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_(53656876708).jpg"
+ },
+ "Autodromo Enzo e Dino Ferrari": {
+  "src": "/img/circuits/autodromo-enzo-e-dino-ferrari.webp",
+  "title": "WTCC08 Dino ed Enzo Ferrari Circuit Imola",
+  "author": "by Grantuking",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WTCC08_Dino_ed_Enzo_Ferrari_Circuit_Imola.jpg"
+ },
+ "Istanbul Park": {
+  "src": "/img/circuits/istanbul-park.webp",
+  "title": "Istanbul Park aerial",
+  "author": "Adbar",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Park_aerial.jpg"
+ },
+ "Circuit Park Zandvoort": {
+  "src": "/img/circuits/circuit-park-zandvoort.webp",
+  "title": "Circuit Zandvoort motorsport race track in the Netherlands (46940292845)",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Circuit_Zandvoort_motorsport_race_track_in_the_Netherlands_(46940292845).jpg"
+ },
+ "Losail International Circuit": {
+  "src": "/img/circuits/losail-international-circuit.webp",
+  "title": "Grand Stand",
+  "author": "Trinidade",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Grand_Stand.JPG"
+ },
+ "Miami International Autodrome": {
+  "src": "/img/circuits/miami-international-autodrome.webp",
+  "title": "Miami Grand Prix startfinish",
+  "author": "Bassfish22",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Miami_Grand_Prix_startfinish.jpg"
+ }
+}

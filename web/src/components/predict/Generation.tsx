@@ -106,7 +106,7 @@ export function Podium({ top, onDone }: { top: DriverResult[]; onDone?: () => vo
         className="relative mx-auto -mb-16 max-w-3xl"
       >
         <div aria-hidden className="absolute inset-x-[10%] top-[20%] h-[60%] rounded-[50%] blur-3xl" style={{ background: `${winner.primary}22` }} />
-        <Car accent={winner.primary} view="side" entrance markings={{ number: top[0].entry.number, code: top[0].entry.code, team: top[0].entry.team }} className="relative aspect-[5/2]" label={`${top[0].entry.team} car, drag to turn it`} />
+        <Car accent={winner.primary} team={top[0].entry.team} view="side" entrance markings={{ number: top[0].entry.number, code: top[0].entry.code, team: top[0].entry.team }} className="relative aspect-[5/2]" label={`${top[0].entry.team} car, drag to turn it`} />
       </motion.div>
 
       <div className="relative mx-auto grid max-w-4xl grid-cols-3 items-end gap-2 md:gap-4">

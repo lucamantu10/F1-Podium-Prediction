@@ -1,7 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Car } from "@/components/car/Car";
+import { Helmet } from "@/components/car/Helmet";
 import { ColumnChart, LineChart } from "@/components/charts";
-import { CountUp, LoadState, Meter, Page, Panel, Reveal } from "@/components/kit";
+import {
+  CountUp,
+  LoadState,
+  Meter,
+  Page,
+  Panel,
+  Reveal,
+  Title,
+} from "@/components/kit";
 import { pct, useData, type DriverFile } from "@/lib/data";
 import { livery } from "@/lib/teams";
 
@@ -9,7 +18,11 @@ export const Route = createFileRoute("/drivers/$id")({
   head: () => ({
     meta: [
       { title: "Driver profile — Lights Out" },
-      { name: "description", content: "Career figures, season-by-season results, form and model predictions for a Formula 1 driver." },
+      {
+        name: "description",
+        content:
+          "Career figures, season-by-season results, form and model predictions for a Formula 1 driver.",
+      },
     ],
   }),
   component: DriverPage,
@@ -19,7 +32,11 @@ function age(dob: string | null) {
   if (!dob) return null;
   const b = new Date(dob);
   const n = new Date();
-  return n.getFullYear() - b.getFullYear() - (n < new Date(n.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0);
+  return (
+    n.getFullYear() -
+    b.getFullYear() -
+    (n < new Date(n.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0)
+  );
 }
 
 function DriverPage() {
@@ -52,17 +69,17 @@ function DriverPage() {
         </span>
         <Reveal className="relative">
           <p className="text-[14px] text-muted-foreground">
-            <Link to="/teams/$id" params={{ id: String(d.constructorId) }} className="text-foreground underline decoration-white/30 hover:decoration-white">
+            <Link
+              to="/teams/$id"
+              params={{ id: String(d.constructorId) }}
+              className="text-foreground underline decoration-white/30 hover:decoration-white"
+            >
               {d.currentTeam}
             </Link>
             , {d.nationality}
             {years != null && `, ${years} years old`}
           </p>
-          <h1 className="display mt-3 text-[clamp(48px,7.5vw,124px)]">
-            {d.forename}
-            <br />
-            {d.surname}
-          </h1>
+          <Title className="mt-3 text-[clamp(48px,7.5vw,124px)]">{`${d.forename}\n${d.surname}`}</Title>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/compare"
@@ -78,7 +95,12 @@ function DriverPage() {
             )}
           </div>
         </Reveal>
-        <Car accent={l.primary} markings={{ number: d.number, code: d.code, team: d.currentTeam }} label={`${d.currentTeam ?? "Team"} car, drag to turn it`} />
+        <Car
+          accent={l.primary}
+          team={d.currentTeam}
+          markings={{ number: d.number, code: d.code, team: d.currentTeam }}
+          label={`${d.currentTeam ?? "Team"} car, drag to turn it`}
+        />
       </section>
 
       <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -109,12 +131,19 @@ function DriverPage() {
       </section>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <Panel title="Season by season" hint="Points per season, championship position above each column.">
+        <Panel
+          title="Season by season"
+          hint="Points per season, championship position above each column."
+        >
           <ColumnChart
             labels={d.seasons.map((s) => `'${String(s.year).slice(2)}`)}
             values={d.seasons.map((s) => s.points)}
             color={() => l.primary}
-            top={(i) => (d.seasons[i].championshipPosition ? `P${d.seasons[i].championshipPosition}` : null)}
+            top={(i) =>
+              d.seasons[i].championshipPosition
+                ? `P${d.seasons[i].championshipPosition}`
+                : null
+            }
             ariaLabel="Points per season"
             tooltip={(i) => {
               const s = d.seasons[i];
@@ -130,13 +159,28 @@ function DriverPage() {
             }}
           />
         </Panel>
-        <Panel title={`Last ${recent.length} races`} hint="Finishing position, P1 at the top. Gaps are retirements.">
+        <Panel
+          title={`Last ${recent.length} races`}
+          hint="Finishing position, P1 at the top. Gaps are retirements."
+        >
           <LineChart
             height={240}
             labels={recent.map((r) => `${String(r.year).slice(2)}/${r.round}`)}
             ariaLabel="Recent finishing positions"
-            left={{ min: 1, max: 20, invert: true, ticks: [1, 5, 10, 15, 20], format: (v) => `P${v}` }}
-            series={[{ name: "Finish position", color: l.primary, values: recent.map((r) => r.finishPosition) }]}
+            left={{
+              min: 1,
+              max: 20,
+              invert: true,
+              ticks: [1, 5, 10, 15, 20],
+              format: (v) => `P${v}`,
+            }}
+            series={[
+              {
+                name: "Finish position",
+                color: l.primary,
+                values: recent.map((r) => r.finishPosition),
+              },
+            ]}
             tooltip={(i) => {
               const r = recent[i];
               return (
@@ -145,7 +189,10 @@ function DriverPage() {
                     {r.race.replace(" Grand Prix", "")} {r.year}
                   </b>
                   <br />
-                  Grid {r.grid ?? "–"}, finish {r.finishPosition ? `P${r.finishPosition}` : (r.status ?? "–")}
+                  Grid {r.grid ?? "–"}, finish{" "}
+                  {r.finishPosition
+                    ? `P${r.finishPosition}`
+                    : (r.status ?? "–")}
                   <br />
                   Podium chance {pct(r.predictedPodium)}
                 </>
@@ -156,8 +203,16 @@ function DriverPage() {
       </div>
 
       {called.length > 0 && (
-        <Panel className="mt-3" title="What the model expected" hint="Podium chance before each of those races. Outlined columns are the races that ended on the podium.">
-          <div className="flex h-36 items-end gap-1" role="img" aria-label="Predicted podium chance per race">
+        <Panel
+          className="mt-3"
+          title="What the model expected"
+          hint="Podium chance before each of those races. Outlined columns are the races that ended on the podium."
+        >
+          <div
+            className="flex h-36 items-end gap-1"
+            role="img"
+            aria-label="Predicted podium chance per race"
+          >
             {called.map((r) => {
               const hit = r.finishPosition != null && r.finishPosition <= 3;
               return (
@@ -185,9 +240,15 @@ function DriverPage() {
         </Panel>
       )}
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-3">
+      <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <Panel title="Helmet" hint="Our own design in the team colours, with the car number. Drag to turn it.">
+          <Helmet primary={l.primary} secondary={l.secondary} number={d.number} code={d.code} className="-my-4" />
+        </Panel>
         {tm && (
-          <Panel title={`Against ${tm.name}`} hint={`${tm.year}, ${tm.races} races as teammates.`}>
+          <Panel
+            title={`Against ${tm.name}`}
+            hint={`${tm.year}, ${tm.races} races as teammates.`}
+          >
             {(
               [
                 ["Qualifying", tm.qualiAhead],
@@ -204,10 +265,18 @@ function DriverPage() {
                     {tm.races - a} {tm.name.split(" ").pop()}
                   </span>
                 </div>
-                <Meter value={a / Math.max(1, tm.races)} color={l.primary} className="h-3 bg-white/25" />
+                <Meter
+                  value={a / Math.max(1, tm.races)}
+                  color={l.primary}
+                  className="h-3 bg-white/25"
+                />
               </div>
             ))}
-            <Link to="/compare" search={{ a: d.driverId, b: tm.driverId }} className="mt-6 inline-block text-[13px] text-muted-foreground underline hover:text-foreground">
+            <Link
+              to="/compare"
+              search={{ a: d.driverId, b: tm.driverId }}
+              className="mt-6 inline-block text-[13px] text-muted-foreground underline hover:text-foreground"
+            >
               Full comparison
             </Link>
           </Panel>
@@ -215,19 +284,35 @@ function DriverPage() {
         <Panel title="Current form">
           <dl>
             {[
-              ["Average finish, last 5", form.drv_avg_finish_5 != null ? form.drv_avg_finish_5.toFixed(1) : "–"],
+              [
+                "Average finish, last 5",
+                form.drv_avg_finish_5 != null
+                  ? form.drv_avg_finish_5.toFixed(1)
+                  : "–",
+              ],
               ["Podium rate, last 10", pct(form.drv_podium_rate_10)],
               ["Retirement rate, last 10", pct(form.drv_dnf_rate_10)],
-              ["Places gained per race, last 10", form.drv_positions_gained_10 != null ? form.drv_positions_gained_10.toFixed(1) : "–"],
+              [
+                "Places gained per race, last 10",
+                form.drv_positions_gained_10 != null
+                  ? form.drv_positions_gained_10.toFixed(1)
+                  : "–",
+              ],
             ].map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 border-t border-border py-3 first:border-t-0 first:pt-0">
+              <div
+                key={k}
+                className="flex items-baseline justify-between gap-4 border-t border-border py-3 first:border-t-0 first:pt-0"
+              >
                 <dt className="text-[14px] text-muted-foreground">{k}</dt>
                 <dd className="stat text-[24px]">{v}</dd>
               </div>
             ))}
           </dl>
         </Panel>
-        <Panel title="Best circuits" className={tm ? undefined : "lg:col-span-2"}>
+        <Panel
+          title="Best circuits"
+          className={tm ? undefined : "lg:col-span-2"}
+        >
           <table className="data-table">
             <thead>
               <tr>
@@ -241,7 +326,9 @@ function DriverPage() {
             <tbody className="stat">
               {d.circuits.slice(0, 7).map((r) => (
                 <tr key={r.race}>
-                  <td className="!pl-0 font-sans">{r.race.replace(" Grand Prix", "")}</td>
+                  <td className="!pl-0 font-sans">
+                    {r.race.replace(" Grand Prix", "")}
+                  </td>
                   <td className="text-right">{r.starts}</td>
                   <td className="text-right">{r.wins}</td>
                   <td className="text-right">{r.podiums}</td>
@@ -253,7 +340,10 @@ function DriverPage() {
         </Panel>
       </div>
       <p className="mt-10">
-        <Link to="/drivers" className="text-[14px] text-muted-foreground underline hover:text-foreground">
+        <Link
+          to="/drivers"
+          className="text-[14px] text-muted-foreground underline hover:text-foreground"
+        >
           All drivers
         </Link>
       </p>

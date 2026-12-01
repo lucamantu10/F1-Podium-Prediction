@@ -23,3 +23,21 @@ export function livery(team: string | null | undefined): Livery {
   if (team) for (const [re, l] of TABLE) if (re.test(team.trim())) return l;
   return { primary: "#868B93", secondary: "#2A2E33" };
 }
+
+/** The team's own 2026 car (Tyler_Dave on Sketchfab, CC BY 4.0), where we have one. */
+const CARS: [RegExp, string][] = [
+  [/red bull/i, "red-bull"],
+  [/mercedes/i, "mercedes"],
+  [/ferrari/i, "ferrari"],
+  [/mclaren/i, "mclaren"],
+  [/aston martin/i, "aston-martin"],
+  [/williams/i, "williams"],
+  [/haas/i, "haas"],
+  [/audi|sauber/i, "audi"],
+  [/cadillac/i, "cadillac"],
+];
+
+export function carModel(team: string | null | undefined) {
+  if (team) for (const [re, file] of CARS) if (re.test(team)) return `/models/cars/${file}.glb`;
+  return null;
+}

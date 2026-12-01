@@ -245,3 +245,6 @@ data/live/.cache/
 
 # The 3D car model is a web asset, not a trained model.
 !web/public/models/
+
+# Raw downloads from Sketchfab, kept out of git (large; the compressed copies live in web/public/models)
+assets-src/

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { LoadState, Page, Reveal, Segmented } from "@/components/kit";
+import { LoadState, Page, Reveal, Segmented, Title } from "@/components/kit";
 import { useData, type TeamSummary } from "@/lib/data";
 import { livery } from "@/lib/teams";
 
@@ -8,7 +8,11 @@ export const Route = createFileRoute("/teams/")({
   head: () => ({
     meta: [
       { title: "Teams — Lights Out" },
-      { name: "description", content: "Every Formula 1 team since 2014: wins, podiums, drivers and season-by-season results." },
+      {
+        name: "description",
+        content:
+          "Every Formula 1 team since 2014: wins, podiums, drivers and season-by-season results.",
+      },
     ],
   }),
   component: Teams,
@@ -22,12 +26,22 @@ function TeamCard({ t }: { t: TeamSummary }) {
       params={{ id: String(t.constructorId) }}
       className="glass lift group relative flex min-h-56 flex-col justify-between overflow-hidden rounded-3xl p-6"
     >
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: l.primary, boxShadow: `0 0 28px ${l.primary}` }} />
-      <span aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full opacity-20 blur-3xl transition-opacity duration-300 group-hover:opacity-40" style={{ background: l.primary }} />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1"
+        style={{ background: l.primary, boxShadow: `0 0 28px ${l.primary}` }}
+      />
+      <span
+        aria-hidden
+        className="absolute -right-16 -top-16 size-56 rounded-full opacity-20 blur-3xl transition-opacity duration-300 group-hover:opacity-40"
+        style={{ background: l.primary }}
+      />
       <div className="relative">
         <h2 className="display text-[30px]">{t.name}</h2>
         <p className="mt-2 text-[13px] text-muted-foreground">
-          {t.active ? t.drivers.map((d) => d.name).join(", ") : `Raced ${t.firstSeason}–${t.lastSeason}`}
+          {t.active
+            ? t.drivers.map((d) => d.name).join(", ")
+            : `Raced ${t.firstSeason}–${t.lastSeason}`}
         </p>
       </div>
       <dl className="relative mt-8 grid grid-cols-3 gap-2">
@@ -56,8 +70,10 @@ function Teams() {
     <Page>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <Reveal>
-          <h1 className="display text-[clamp(44px,7vw,112px)]">Teams</h1>
-          <p className="mt-4 text-[15px] text-muted-foreground">Figures count races since 2014.</p>
+          <Title className="text-[clamp(44px,7vw,112px)]">Teams</Title>
+          <p className="mt-4 text-[15px] text-muted-foreground">
+            Figures count races since 2014.
+          </p>
         </Reveal>
         <Segmented
           id="teams-show"
