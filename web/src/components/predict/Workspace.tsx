@@ -145,7 +145,7 @@ function Results({
                 <span className="stat text-right text-[15px]">{pct(v, 1)}</span>
                 <span className="stat hidden text-right text-[13px] text-muted-foreground md:block">P{d.expectedPosition.toFixed(1)}</span>
                 <span className="stat hidden text-right text-[13px] text-muted-foreground md:block">
-                  {completed ? (d.entry.finishPosition ? `P${d.entry.finishPosition}` : "DNF") : d.dnf > 0 ? `${pct(d.dnf)} DNF` : `Grid ${d.entry.grid}`}
+                  {completed ? (d.entry.finishPosition ? `P${d.entry.finishPosition}` : "Out") : d.dnf > 0 ? `${pct(d.dnf)} to retire` : `Grid ${d.entry.grid}`}
                 </span>
               </button>
             </motion.li>

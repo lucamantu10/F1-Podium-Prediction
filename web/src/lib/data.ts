@@ -157,3 +157,41 @@ export const fmtDate = (s: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
+
+export type TeamSummary = {
+  constructorId: number;
+  name: string;
+  firstSeason: number;
+  lastSeason: number;
+  active: boolean;
+  starts: number;
+  wins: number;
+  podiums: number;
+  drivers: PodiumDriver[];
+};
+export type TeamFile = {
+  constructorId: number;
+  name: string;
+  nationality: string | null;
+  seasons: {
+    year: number;
+    name: string;
+    championshipPosition: Num;
+    points: number;
+    wins: number;
+    podiums: number;
+    poles: number;
+    dnfs: number;
+    drivers: (PodiumDriver & { points: number })[];
+  }[];
+  totals: { starts: number; wins: number; podiums: number; poles: number; points: number; oneTwos: number };
+  recentRaces: {
+    year: number;
+    round: number;
+    race: string;
+    bestFinish: Num;
+    points: number;
+    finishes: { code: string | null; finishPosition: Num; grid: Num }[];
+  }[];
+  currentDrivers: PodiumDriver[];
+};

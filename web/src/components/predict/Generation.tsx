@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { CarSilhouette } from "@/components/car/CarSilhouette";
+import { Car } from "@/components/car/Car";
 import { Btn } from "@/components/kit";
 import { pct } from "@/lib/data";
 import type { DriverResult, SimulationResult } from "@/lib/simulator";
@@ -103,10 +103,10 @@ export function Podium({ top, onDone }: { top: DriverResult[]; onDone?: () => vo
         initial={reduce ? false : { opacity: 0, x: "-20%" }}
         animate={{ opacity: 1, x: "0%" }}
         transition={{ duration: 1.8, delay: 1.6, ease }}
-        className="relative mx-auto -mb-10 max-w-3xl"
+        className="relative mx-auto -mb-16 max-w-3xl"
       >
         <div aria-hidden className="absolute inset-x-[10%] top-[20%] h-[60%] rounded-[50%] blur-3xl" style={{ background: `${winner.primary}22` }} />
-        <CarSilhouette accent={winner.primary} className="relative w-full" />
+        <Car accent={winner.primary} view="side" entrance markings={{ number: top[0].entry.number, code: top[0].entry.code, team: top[0].entry.team }} className="relative aspect-[5/2]" label={`${top[0].entry.team} car, drag to turn it`} />
       </motion.div>
 
       <div className="relative mx-auto grid max-w-4xl grid-cols-3 items-end gap-2 md:gap-4">

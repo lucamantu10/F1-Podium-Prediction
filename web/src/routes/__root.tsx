@@ -20,11 +20,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function NotFound() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5">
+    <div className="night-stage flex min-h-screen items-center justify-center px-5">
       <div className="max-w-md">
         <h1 className="display text-6xl">No race here</h1>
         <p className="mt-4 text-muted-foreground">Predictions cover every race from 2014 onwards. Pick one from a season calendar.</p>
-        <Link to="/seasons" className="mt-8 inline-flex h-12 items-center bg-primary px-6 font-semibold text-primary-foreground">
+        <Link to="/seasons" className="mt-8 inline-flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
           Open the calendar
         </Link>
       </div>
@@ -35,7 +35,7 @@ function NotFound() {
 function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5">
+    <div className="night-stage flex min-h-screen items-center justify-center px-5">
       <div className="max-w-md">
         <h1 className="display text-5xl">This page didn't load</h1>
         <p className="mt-4 text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</p>
@@ -44,7 +44,7 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
             router.invalidate();
             reset();
           }}
-          className="mt-8 inline-flex h-12 items-center bg-primary px-6 font-semibold text-primary-foreground"
+          className="mt-8 inline-flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground"
         >
           Try again
         </button>

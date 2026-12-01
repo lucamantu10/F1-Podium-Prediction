@@ -40,11 +40,13 @@ class JolpicaClient:
         wait = REQUEST_INTERVAL_S - (time.monotonic() - self._last_request)
         if wait > 0:
             time.sleep(wait)
-        for attempt in range(4):
+        for attempt in range(6):
             self._last_request = time.monotonic()
             response = self.session.get(f"{BASE_URL}/{path}", timeout=30)
-            if response.status_code == 429:
-                time.sleep(2 ** (attempt + 1))
+            if response.status_code == 429 and attempt < 5:
+                # Rate limited: honour Retry-After when given, else back off exponentially.
+                retry_after = response.headers.get("Retry-After", "")
+                time.sleep(float(retry_after) if retry_after.isdigit() else 2 ** (attempt + 2))
                 continue
             response.raise_for_status()
             break

@@ -242,3 +242,6 @@ data/live/.cache/
 
 # Design-skill working files
 .taste-skill/
+
+# The 3D car model is a web asset, not a trained model.
+!web/public/models/

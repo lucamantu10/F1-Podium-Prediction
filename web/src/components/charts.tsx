@@ -23,7 +23,7 @@ function Tip({ x, y, w, children }: { x: number; y: number; w: number; children:
   const left = Math.min(Math.max(x - 80, 0), w - 160);
   return (
     <div
-      className="pointer-events-none absolute z-10 w-40 border border-border bg-raised px-3 py-2 text-[13px] tnum"
+      className="pointer-events-none absolute z-10 w-44 rounded-xl border border-white/15 bg-[#141416]/95 px-3 py-2 text-[13px] tnum shadow-2xl"
       style={{ left: `${(left / w) * 100}%`, top: y }}
     >
       {children}
@@ -155,6 +155,7 @@ export function ColumnChart({ labels, values, height = 240, color, outline, top,
               y={y(v)}
               width={bw * 0.7}
               height={Math.max(0, H - m.b - y(v))}
+              rx="3"
               fill={color ? color(i) : "var(--foreground)"}
               opacity={hover == null || hover === i ? 1 : 0.6}
             />

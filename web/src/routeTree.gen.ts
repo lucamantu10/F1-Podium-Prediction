@@ -10,16 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChampionshipRouteImport } from './routes/championship'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ModelRouteImport } from './routes/model'
 import { Route as PredictRouteImport } from './routes/predict'
 import { Route as DriversIndexRouteImport } from './routes/drivers.index'
 import { Route as DriversIdRouteImport } from './routes/drivers.$id'
 import { Route as SeasonsIndexRouteImport } from './routes/seasons.index'
 import { Route as SeasonsYearRouteImport } from './routes/seasons.$year'
+import { Route as TeamsIndexRouteImport } from './routes/teams.index'
+import { Route as TeamsIdRouteImport } from './routes/teams.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChampionshipRoute = ChampionshipRouteImport.update({
+  id: '/championship',
+  path: '/championship',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelRoute = ModelRouteImport.update({
@@ -52,73 +66,111 @@ const SeasonsYearRoute = SeasonsYearRouteImport.update({
   path: '/seasons/$year',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamsIndexRoute = TeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsIdRoute = TeamsIdRouteImport.update({
+  id: '/teams/$id',
+  path: '/teams/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/championship': typeof ChampionshipRoute
+  '/compare': typeof CompareRoute
   '/model': typeof ModelRoute
   '/predict': typeof PredictRoute
   '/drivers/$id': typeof DriversIdRoute
   '/seasons/$year': typeof SeasonsYearRoute
+  '/teams/$id': typeof TeamsIdRoute
   '/drivers/': typeof DriversIndexRoute
   '/seasons/': typeof SeasonsIndexRoute
+  '/teams/': typeof TeamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/championship': typeof ChampionshipRoute
+  '/compare': typeof CompareRoute
   '/model': typeof ModelRoute
   '/predict': typeof PredictRoute
   '/drivers/$id': typeof DriversIdRoute
   '/seasons/$year': typeof SeasonsYearRoute
+  '/teams/$id': typeof TeamsIdRoute
   '/drivers': typeof DriversIndexRoute
   '/seasons': typeof SeasonsIndexRoute
+  '/teams': typeof TeamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/championship': typeof ChampionshipRoute
+  '/compare': typeof CompareRoute
   '/model': typeof ModelRoute
   '/predict': typeof PredictRoute
   '/drivers/$id': typeof DriversIdRoute
   '/seasons/$year': typeof SeasonsYearRoute
+  '/teams/$id': typeof TeamsIdRoute
   '/drivers/': typeof DriversIndexRoute
   '/seasons/': typeof SeasonsIndexRoute
+  '/teams/': typeof TeamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/championship'
+    | '/compare'
     | '/model'
     | '/predict'
     | '/drivers/$id'
     | '/seasons/$year'
+    | '/teams/$id'
     | '/drivers/'
     | '/seasons/'
+    | '/teams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/championship'
+    | '/compare'
     | '/model'
     | '/predict'
     | '/drivers/$id'
     | '/seasons/$year'
+    | '/teams/$id'
     | '/drivers'
     | '/seasons'
+    | '/teams'
   id:
     | '__root__'
     | '/'
+    | '/championship'
+    | '/compare'
     | '/model'
     | '/predict'
     | '/drivers/$id'
     | '/seasons/$year'
+    | '/teams/$id'
     | '/drivers/'
     | '/seasons/'
+    | '/teams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChampionshipRoute: typeof ChampionshipRoute
+  CompareRoute: typeof CompareRoute
   ModelRoute: typeof ModelRoute
   PredictRoute: typeof PredictRoute
   DriversIdRoute: typeof DriversIdRoute
   SeasonsYearRoute: typeof SeasonsYearRoute
+  TeamsIdRoute: typeof TeamsIdRoute
   DriversIndexRoute: typeof DriversIndexRoute
   SeasonsIndexRoute: typeof SeasonsIndexRoute
+  TeamsIndexRoute: typeof TeamsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +180,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/championship': {
+      id: '/championship'
+      path: '/championship'
+      fullPath: '/championship'
+      preLoaderRoute: typeof ChampionshipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/model': {
@@ -172,17 +238,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeasonsYearRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teams/': {
+      id: '/teams/'
+      path: '/teams'
+      fullPath: '/teams/'
+      preLoaderRoute: typeof TeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams/$id': {
+      id: '/teams/$id'
+      path: '/teams/$id'
+      fullPath: '/teams/$id'
+      preLoaderRoute: typeof TeamsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChampionshipRoute: ChampionshipRoute,
+  CompareRoute: CompareRoute,
   ModelRoute: ModelRoute,
   PredictRoute: PredictRoute,
   DriversIdRoute: DriversIdRoute,
   SeasonsYearRoute: SeasonsYearRoute,
+  TeamsIdRoute: TeamsIdRoute,
   DriversIndexRoute: DriversIndexRoute,
   SeasonsIndexRoute: SeasonsIndexRoute,
+  TeamsIndexRoute: TeamsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

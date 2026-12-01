@@ -79,6 +79,21 @@ npm run dev                       # http://localhost:5173
 
 `npm run build` produces a static site in `web/dist/` that any static host can serve.
 
+What the app has:
+
+| Page | What you can do |
+|---|---|
+| Predict | Set race conditions, run 10,000 races, drag the grid, watch one simulated race lap by lap, share the scenario as a link |
+| Championship | Play out the rest of the season: title odds, final-position odds, projected points |
+| Drivers, Teams | Profiles lit in the team colour, with a 3D car, career figures and form |
+| Compare | Any two drivers head to head, including their chances in the next race |
+| Seasons | Standings and calendar, with how the model called each podium |
+| Model | KPI cards against the grid baseline, every backtested race, feature importance and health checks |
+
+Lights Out is an unofficial fan project and is not associated with the Formula One group of companies.
+The 3D car is "F1 2026 concept" by Qvist_Designs (CC BY 4.0), repainted at runtime; the background photo is "Yas Marina circuit by night" by JiteshJagadish (CC BY 2.0); circuit outlines come from bacinger/f1-circuits (MIT). Details in `web/public/models/CREDITS.md`.
+Race data from Jolpica is licensed CC BY-NC-SA 4.0, so the app is for non-commercial use unless Jolpica agrees otherwise.
+
 Other commands: `f1podium predict 2024 18` prints one race, `f1podium serve` runs the optional API, `pytest` and `npm test` run the tests.
 
 ## API

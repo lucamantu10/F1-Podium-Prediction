@@ -68,7 +68,7 @@ export function simulateReplay(
     const score = cars.map((c, i) => {
       if (c.retiredOnLap != null && lap >= c.retiredOnLap) return Infinity;
       const target = c.finish ?? n;
-      const noise = lap === totalLaps ? 0 : Math.sin(lap * 0.7 + wobble[i]) * 0.9 * (1 - w) + (random() - 0.5) * 0.6 * (1 - w);
+      const noise = lap === 0 || lap === totalLaps ? 0 : Math.sin(lap * 0.7 + wobble[i]) * 0.9 * (1 - w) + (random() - 0.5) * 0.6 * (1 - w);
       return (1 - w) * c.grid + w * target + noise;
     });
     const running = cars.map((_, i) => i).sort((a, b) => score[a] - score[b]);

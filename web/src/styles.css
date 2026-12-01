@@ -48,8 +48,8 @@
   --signal-off: #2a1414;
   --helps: #e9e9ec;
   --hurts: #ff3b30;
-  --glass: rgba(255, 255, 255, 0.045);
-  --glass-strong: rgba(255, 255, 255, 0.075);
+  --glass: rgba(16, 16, 20, 0.5);
+  --glass-strong: rgba(22, 22, 27, 0.72);
   color-scheme: dark;
 }
 
@@ -103,10 +103,13 @@
 
 /* Glass surface: semi-transparent, hairline border, blurred backdrop. */
 @utility glass {
-  background: var(--glass);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), var(--glass);
   border: 1px solid var(--border);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px -30px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
 
 @utility glass-strong {
@@ -128,11 +131,52 @@
 
 /* The night track: a pool of light, vignette and a faint red glow from the cars. */
 .night-stage {
+  --accent: rgba(255, 43, 34, 0.5);
+}
+
+/*
+ * The backdrop every page sits on: a floodlit circuit at night, dimmed and
+ * softened so it reads as atmosphere, with the page's accent glowing through.
+ */
+.track-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--background);
+}
+.track-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  /* Cropped in on the kerbs and asphalt, away from the trackside signs. */
+  background: url("/img/track-night.jpg") 0% 100% / 165% auto no-repeat;
+  filter: grayscale(0.6) brightness(0.42) contrast(1.05) blur(5px);
+}
+.track-backdrop.is-hero::before {
+  filter: grayscale(0.45) brightness(0.62) contrast(1.05) blur(4px);
+}
+@media (max-width: 900px) {
+  .track-backdrop::before {
+    background-size: auto 150%;
+  }
+}
+.track-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(60% 45% at 50% 58%, rgba(255, 255, 255, 0.07), transparent 70%),
-    radial-gradient(35% 25% at 50% 72%, rgba(255, 43, 34, 0.1), transparent 70%),
-    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.85) 100%),
-    var(--background);
+    radial-gradient(55% 40% at 78% 12%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    radial-gradient(45% 35% at 8% 90%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.8) 100%),
+    linear-gradient(180deg, rgba(6, 6, 7, 0.72), rgba(6, 6, 7, 0.55) 40%, rgba(6, 6, 7, 0.86));
+}
+.track-backdrop.is-hero::after {
+  background:
+    radial-gradient(60% 45% at 50% 62%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+    linear-gradient(180deg, rgba(6, 6, 7, 0.8), rgba(6, 6, 7, 0.25) 45%, rgba(6, 6, 7, 0.9));
 }
 
 /* Wet asphalt: a reflective floor that fades into the dark. */
@@ -186,4 +230,77 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Motion tokens: strong ease-out for anything entering, ease-in-out for things moving on screen. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --good: #3ddc97;
+  --warn: #f5b83d;
+}
+
+/* A page lit in a team colour: set --accent on the page root. */
+.team-stage {
+  background: transparent;
+}
+
+/* Data tables on glass. */
+.data-table {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.data-table th {
+  padding: 0.6rem 0.75rem;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.data-table tbody tr {
+  transition: background-color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .lift {
+    transition:
+      transform 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      background-color 200ms var(--ease-out);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+}
+
+/* Range inputs share one look. */
+input[type="range"].track {
+  height: 6px;
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+  border-radius: 999px;
+}
+input[type="range"].track::-webkit-slider-thumb {
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: #fff;
+}
+input[type="range"].track::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
 }

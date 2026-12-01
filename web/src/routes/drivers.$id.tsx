@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { Car3D } from "@/components/car/Car3D";
+import { Car } from "@/components/car/Car";
 import { ColumnChart, LineChart } from "@/components/charts";
-import { CountUp, LoadState, Page, Reveal } from "@/components/kit";
+import { CountUp, LoadState, Meter, Page, Panel, Reveal } from "@/components/kit";
 import { pct, useData, type DriverFile } from "@/lib/data";
 import { livery } from "@/lib/teams";
 
@@ -39,61 +38,62 @@ function DriverPage() {
   const tm = d.teammate;
   const form = d.form;
   const years = age(d.dateOfBirth);
+  const called = recent.filter((r) => r.predictedPodium != null);
   return (
-    <Page>
+    <Page accent={l.primary}>
       <title>{`${d.name} — Lights Out`}</title>
-      <section className="relative grid gap-8 overflow-hidden border-b border-border pb-12 lg:grid-cols-2 lg:items-center">
-        <motion.span
+      <section className="relative grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <span
           aria-hidden
-          initial={{ opacity: 0, x: -40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          className="display pointer-events-none absolute -left-2 -top-6 select-none text-[clamp(200px,34vw,480px)] tnum"
-          style={{ color: l.primary, opacity: 0.22 }}
+          className="display stat pointer-events-none absolute -left-3 -top-20 select-none text-[clamp(200px,30vw,440px)] opacity-[0.14]"
+          style={{ color: l.primary }}
         >
           {d.number ?? ""}
-        </motion.span>
-        <div className="relative pt-24 md:pt-40">
-          <Reveal>
-            <p className="text-muted-foreground">
-              {d.currentTeam}, {d.nationality}
-              {years != null && `, ${years} years old`}
-            </p>
-          </Reveal>
-          <Reveal i={1}>
-            <h1 className="display mt-3 text-[clamp(48px,7.5vw,120px)]">
-              {d.forename}
-              <br />
-              {d.surname}
-            </h1>
-          </Reveal>
-          {d.firstRace && (
-            <Reveal i={2}>
-              <p className="mt-4 text-muted-foreground">
+        </span>
+        <Reveal className="relative">
+          <p className="text-[14px] text-muted-foreground">
+            <Link to="/teams/$id" params={{ id: String(d.constructorId) }} className="text-foreground underline decoration-white/30 hover:decoration-white">
+              {d.currentTeam}
+            </Link>
+            , {d.nationality}
+            {years != null && `, ${years} years old`}
+          </p>
+          <h1 className="display mt-3 text-[clamp(48px,7.5vw,124px)]">
+            {d.forename}
+            <br />
+            {d.surname}
+          </h1>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              to="/compare"
+              search={{ a: d.driverId, b: tm?.driverId }}
+              className="inline-flex h-12 items-center rounded-full bg-primary px-7 text-[15px] font-semibold text-primary-foreground transition hover:bg-white"
+            >
+              Compare with another driver
+            </Link>
+            {d.firstRace && (
+              <p className="text-[13px] text-muted-foreground">
                 First race: {d.firstRace.race}, {d.firstRace.year}
               </p>
-            </Reveal>
-          )}
-        </div>
-        <Reveal i={2} className="relative">
-          <Car3D primary={l.primary} secondary={l.secondary} number={d.number} className="h-72 w-full md:h-96" />
+            )}
+          </div>
         </Reveal>
+        <Car accent={l.primary} markings={{ number: d.number, code: d.code, team: d.currentTeam }} label={`${d.currentTeam ?? "Team"} car, drag to turn it`} />
       </section>
 
-      <section className="grid grid-cols-2 gap-x-6 gap-y-10 py-16 md:grid-cols-3 lg:grid-cols-6">
+      <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {(
           [
             ["Starts", c.starts],
             ["Wins", c.wins],
             ["Podiums", c.podiums],
             ["Poles", c.poles],
-            ["Points", c.points],
+            ["Points", c.points == null ? null : Math.round(c.points)],
             ["Best finish", c.bestFinish],
           ] as const
-        ).map(([k, v], i) => (
-          <Reveal key={k} i={i}>
-            <p className="text-muted-foreground">{k}</p>
-            <p className="display text-[clamp(44px,5vw,72px)]">
+        ).map(([k, v]) => (
+          <div key={k} className="glass rounded-3xl p-5">
+            <p className="display stat text-[clamp(32px,3.4vw,52px)]">
               {v == null ? (
                 "–"
               ) : (
@@ -103,14 +103,13 @@ function DriverPage() {
                 </>
               )}
             </p>
-          </Reveal>
+            <p className="mt-2 text-[13px] text-muted-foreground">{k}</p>
+          </div>
         ))}
       </section>
 
-      <section className="grid gap-16 lg:grid-cols-2">
-        <Reveal>
-          <h2 className="display text-4xl">Season by season</h2>
-          <p className="mb-4 mt-2 text-muted-foreground">Points per season, championship position above each column.</p>
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <Panel title="Season by season" hint="Points per season, championship position above each column.">
           <ColumnChart
             labels={d.seasons.map((s) => `'${String(s.year).slice(2)}`)}
             values={d.seasons.map((s) => s.points)}
@@ -130,116 +129,119 @@ function DriverPage() {
               );
             }}
           />
-        </Reveal>
-        <Reveal i={1}>
-          <h2 className="display text-4xl">Last {recent.length} races</h2>
-          <p className="mb-4 mt-2 text-muted-foreground">Finish position (P1 at the top) and the model's podium chance.</p>
+        </Panel>
+        <Panel title={`Last ${recent.length} races`} hint="Finishing position, P1 at the top. Gaps are retirements.">
           <LineChart
+            height={240}
             labels={recent.map((r) => `${String(r.year).slice(2)}/${r.round}`)}
-            ariaLabel="Recent finishes and predicted podium chance"
+            ariaLabel="Recent finishing positions"
             left={{ min: 1, max: 20, invert: true, ticks: [1, 5, 10, 15, 20], format: (v) => `P${v}` }}
-            right={{ min: 0, max: 1, ticks: [0, 0.5, 1], format: (v) => pct(v) }}
-            series={[
-              { name: "Finish position", color: l.primary, values: recent.map((r) => r.finishPosition) },
-              {
-                name: "Predicted podium chance",
-                color: "var(--foreground)",
-                values: recent.map((r) => r.predictedPodium),
-                axis: "right",
-                dashed: true,
-              },
-            ]}
+            series={[{ name: "Finish position", color: l.primary, values: recent.map((r) => r.finishPosition) }]}
             tooltip={(i) => {
               const r = recent[i];
               return (
                 <>
                   <b>
-                    {r.race} {r.year}
+                    {r.race.replace(" Grand Prix", "")} {r.year}
                   </b>
                   <br />
-                  Grid {r.grid ?? "–"}, finish {r.finishPosition ? `P${r.finishPosition}` : r.status}
+                  Grid {r.grid ?? "–"}, finish {r.finishPosition ? `P${r.finishPosition}` : (r.status ?? "–")}
                   <br />
                   Podium chance {pct(r.predictedPodium)}
                 </>
               );
             }}
           />
-        </Reveal>
-      </section>
+        </Panel>
+      </div>
 
-      <section className="mt-24 grid gap-16 lg:grid-cols-3">
+      {called.length > 0 && (
+        <Panel className="mt-3" title="What the model expected" hint="Podium chance before each of those races. Outlined columns are the races that ended on the podium.">
+          <div className="flex h-36 items-end gap-1" role="img" aria-label="Predicted podium chance per race">
+            {called.map((r) => {
+              const hit = r.finishPosition != null && r.finishPosition <= 3;
+              return (
+                <Link
+                  key={`${r.year}-${r.round}`}
+                  to="/predict"
+                  search={{ year: r.year, round: r.round }}
+                  title={`${r.race} ${r.year}: ${pct(r.predictedPodium)} podium chance, finished ${r.finishPosition ? `P${r.finishPosition}` : (r.status ?? "–")}`}
+                  className="group flex h-full flex-1 items-end"
+                >
+                  <span
+                    className="w-full rounded-t-[4px] transition-opacity group-hover:opacity-100"
+                    style={{
+                      height: `${Math.max(2, (r.predictedPodium ?? 0) * 100)}%`,
+                      background: l.primary,
+                      opacity: hit ? 1 : 0.4,
+                      outline: hit ? "1px solid var(--foreground)" : undefined,
+                      outlineOffset: 2,
+                    }}
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </Panel>
+      )}
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-3">
         {tm && (
-          <Reveal>
-            <h2 className="display text-4xl">Against {tm.name}</h2>
-            <p className="mt-2 text-muted-foreground">
-              {tm.year}, {tm.races} races together.
-            </p>
+          <Panel title={`Against ${tm.name}`} hint={`${tm.year}, ${tm.races} races as teammates.`}>
             {(
               [
                 ["Qualifying", tm.qualiAhead],
                 ["Race", tm.raceAhead],
               ] as const
-            ).map(([k, a]) => {
-              const b = tm.races - a;
-              return (
-                <div key={k} className="mt-6">
-                  <div className="mb-1 flex justify-between text-[14px] tnum">
-                    <span>
-                      {d.code} {a}
-                    </span>
-                    <span className="text-muted-foreground">{k}</span>
-                    <span>
-                      {b} {tm.name.split(" ").pop()}
-                    </span>
-                  </div>
-                  <div className="flex h-3 bg-card">
-                    <motion.div
-                      className="h-3"
-                      style={{ background: l.primary }}
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${(a / Math.max(1, tm.races)) * 100}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9 }}
-                    />
-                    <div className="h-3 flex-1 bg-muted-foreground/40" />
-                  </div>
+            ).map(([k, a]) => (
+              <div key={k} className="mt-5 first:mt-0">
+                <div className="stat mb-2 flex justify-between text-[14px]">
+                  <span>
+                    {d.code} {a}
+                  </span>
+                  <span className="font-sans text-muted-foreground">{k}</span>
+                  <span>
+                    {tm.races - a} {tm.name.split(" ").pop()}
+                  </span>
                 </div>
-              );
-            })}
-          </Reveal>
+                <Meter value={a / Math.max(1, tm.races)} color={l.primary} className="h-3 bg-white/25" />
+              </div>
+            ))}
+            <Link to="/compare" search={{ a: d.driverId, b: tm.driverId }} className="mt-6 inline-block text-[13px] text-muted-foreground underline hover:text-foreground">
+              Full comparison
+            </Link>
+          </Panel>
         )}
-        <Reveal i={1}>
-          <h2 className="display text-4xl">Current form</h2>
-          <dl className="mt-6 space-y-5 tnum">
+        <Panel title="Current form">
+          <dl>
             {[
               ["Average finish, last 5", form.drv_avg_finish_5 != null ? form.drv_avg_finish_5.toFixed(1) : "–"],
               ["Podium rate, last 10", pct(form.drv_podium_rate_10)],
-              ["DNF rate, last 10", pct(form.drv_dnf_rate_10)],
-              ["Positions gained, last 10", form.drv_positions_gained_10 != null ? form.drv_positions_gained_10.toFixed(1) : "–"],
+              ["Retirement rate, last 10", pct(form.drv_dnf_rate_10)],
+              ["Places gained per race, last 10", form.drv_positions_gained_10 != null ? form.drv_positions_gained_10.toFixed(1) : "–"],
             ].map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between border-b border-border pb-3">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd className="text-3xl font-semibold">{v}</dd>
+              <div key={k} className="flex items-baseline justify-between gap-4 border-t border-border py-3 first:border-t-0 first:pt-0">
+                <dt className="text-[14px] text-muted-foreground">{k}</dt>
+                <dd className="stat text-[24px]">{v}</dd>
               </div>
             ))}
           </dl>
-        </Reveal>
-        <Reveal i={2}>
-          <h2 className="display text-4xl">Best circuits</h2>
-          <table className="mt-6 w-full text-left text-[15px]">
-            <thead className="text-[13px] text-muted-foreground">
+        </Panel>
+        <Panel title="Best circuits" className={tm ? undefined : "lg:col-span-2"}>
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="py-2 font-normal">Race</th>
-                <th className="text-right font-normal">Starts</th>
-                <th className="text-right font-normal">Wins</th>
-                <th className="text-right font-normal">Podiums</th>
-                <th className="text-right font-normal">Best</th>
+                <th className="!pl-0">Race</th>
+                <th className="text-right">Starts</th>
+                <th className="text-right">Wins</th>
+                <th className="text-right">Podiums</th>
+                <th className="text-right">Best</th>
               </tr>
             </thead>
-            <tbody>
-              {d.circuits.slice(0, 8).map((r) => (
-                <tr key={r.race} className="border-t border-border">
-                  <td className="py-2">{r.race.replace(" Grand Prix", "")}</td>
+            <tbody className="stat">
+              {d.circuits.slice(0, 7).map((r) => (
+                <tr key={r.race}>
+                  <td className="!pl-0 font-sans">{r.race.replace(" Grand Prix", "")}</td>
                   <td className="text-right">{r.starts}</td>
                   <td className="text-right">{r.wins}</td>
                   <td className="text-right">{r.podiums}</td>
@@ -248,10 +250,10 @@ function DriverPage() {
               ))}
             </tbody>
           </table>
-        </Reveal>
-      </section>
-      <p className="mt-20">
-        <Link to="/drivers" className="underline">
+        </Panel>
+      </div>
+      <p className="mt-10">
+        <Link to="/drivers" className="text-[14px] text-muted-foreground underline hover:text-foreground">
           All drivers
         </Link>
       </p>

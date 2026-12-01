@@ -64,9 +64,11 @@ export function LinkPill({ to, children, className }: { to: string; children: Re
 /* ---------- Floating pill navigation ---------- */
 export const NAV = [
   { to: "/predict", label: "Predict" },
+  { to: "/championship", label: "Championship" },
   { to: "/drivers", label: "Drivers" },
+  { to: "/teams", label: "Teams" },
   { to: "/seasons", label: "Seasons" },
-  { to: "/model", label: "Model" },
+  { to: "/model", label: "Accuracy" },
 ] as const;
 
 export function PillNav() {
@@ -75,10 +77,10 @@ export function PillNav() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
       {/* a soft fade so content scrolling underneath stays out of the way */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060607] via-[#060607]/80 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060607]/90 via-[#060607]/50 to-transparent" />
       <div className="pointer-events-auto relative mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 pt-4 md:px-8 md:pt-6">
         <Wordmark />
-        <nav aria-label="Main" className="glass hidden items-center gap-1 rounded-full p-1.5 md:flex">
+        <nav aria-label="Main" className="glass hidden items-center gap-1 rounded-full p-1.5 lg:flex">
           {NAV.map((n) => {
             const active = pathname.startsWith(n.to);
             return (
@@ -86,11 +88,12 @@ export function PillNav() {
                 key={n.to}
                 to={n.to}
                 className={cn(
-                  "rounded-full px-4 py-2 text-[14px] transition-colors",
-                  active ? "bg-white/10 text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "relative rounded-full px-4 py-2 text-[14px] transition-colors",
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {n.label}
+                {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", duration: 0.45, bounce: 0.15 }} />}
+                <span className="relative">{n.label}</span>
               </Link>
             );
           })}
@@ -104,7 +107,7 @@ export function PillNav() {
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="glass flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+            className="glass flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
           >
             <span className="relative block h-3 w-4">
               <span className={cn("absolute left-0 h-px w-4 bg-foreground transition", open ? "top-1.5 rotate-45" : "top-0")} />
@@ -120,7 +123,7 @@ export function PillNav() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="glass-strong pointer-events-auto mx-4 mt-3 flex flex-col rounded-3xl p-2 md:hidden"
+            className="glass-strong pointer-events-auto mx-4 mt-3 flex flex-col rounded-3xl p-2 lg:hidden"
           >
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-[16px] hover:bg-white/10">
@@ -137,18 +140,57 @@ export function PillNav() {
 /** Kept name for older imports. */
 export const AppNav = PillNav;
 
-export function Page({ children, className }: { children: ReactNode; className?: string }) {
+export function Footer() {
   return (
-    <div className="night-stage grain relative min-h-screen text-foreground">
+    <footer className="relative z-[1] mx-auto flex max-w-[1440px] flex-col gap-3 px-4 pb-10 pt-6 text-[13px] text-dim md:flex-row md:items-end md:justify-between md:px-8">
+      <p className="max-w-2xl">
+        Lights Out is an unofficial fan project and is not associated with the Formula One group of companies. Race data from the Ergast archive and the
+        Jolpica API. Predictions are model estimates, not betting advice.
+      </p>
+      <p className="max-w-md md:text-right">
+        3D car: “F1 2026 concept” by{" "}
+        <a className="underline hover:text-foreground" href="https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42" rel="noreferrer" target="_blank">
+          Qvist_Designs
+        </a>
+        ,{" "}
+        <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">
+          CC BY 4.0
+        </a>
+        , repainted. Photo: “Yas Marina circuit by night” by{" "}
+        <a className="underline hover:text-foreground" href="https://commons.wikimedia.org/wiki/File:Yas_Marina_circuit_by_night.jpg" rel="noreferrer" target="_blank">
+          JiteshJagadish
+        </a>
+        ,{" "}
+        <a className="underline hover:text-foreground" href="https://creativecommons.org/licenses/by/2.0" rel="noreferrer" target="_blank">
+          CC BY 2.0
+        </a>
+        , darkened. Circuit outlines:{" "}
+        <a className="underline hover:text-foreground" href="https://github.com/bacinger/f1-circuits" rel="noreferrer" target="_blank">
+          bacinger/f1-circuits
+        </a>
+        .
+      </p>
+    </footer>
+  );
+}
+
+export function Page({ children, className, accent }: { children: ReactNode; className?: string; accent?: string }) {
+  return (
+    <div
+      className={cn("grain relative min-h-screen text-foreground", accent ? "team-stage" : "night-stage")}
+      style={accent ? ({ "--accent": accent } as React.CSSProperties) : undefined}
+    >
+      <div aria-hidden className="track-backdrop" />
       <PillNav />
       <motion.main
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className={cn("relative mx-auto max-w-[1440px] px-4 pb-32 pt-28 md:px-8 md:pt-36", className)}
+        className={cn("relative mx-auto max-w-[1440px] px-4 pb-24 pt-28 md:px-8 md:pt-36", className)}
       >
         {children}
       </motion.main>
+      <Footer />
     </div>
   );
 }
@@ -277,5 +319,127 @@ export function Select({
         {children}
       </select>
     </label>
+  );
+}
+
+/* ---------- Dashboard pieces ---------- */
+export function Panel({
+  title,
+  hint,
+  action,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  hint?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("glass min-w-0 rounded-3xl p-5 md:p-7", className)}>
+      {(title || action) && (
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            {title && <h2 className="display text-[24px] md:text-[28px]">{title}</h2>}
+            {hint && <p className="mt-1.5 max-w-[60ch] text-[13px] text-muted-foreground">{hint}</p>}
+          </div>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** A small set of exclusive choices; the white pill slides to the picked one. */
+export function Segmented<T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+  id,
+  className,
+}: {
+  options: readonly { value: T; label: ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  id: string;
+  className?: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex max-w-full flex-wrap gap-1 rounded-3xl bg-white/5 p-1", className)}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={cn("relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors", on ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+          >
+            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} />}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const TONE = { good: "var(--good)", warn: "var(--warn)", bad: "var(--signal)", neutral: "var(--dim)" } as const;
+export type Tone = keyof typeof TONE;
+
+/** Status as a dot plus words, so it never relies on colour alone. */
+export function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white/[0.04] px-2.5 py-1 text-[12px] text-foreground">
+      <span aria-hidden className="size-1.5 rounded-full" style={{ background: TONE[tone], boxShadow: tone === "neutral" ? undefined : `0 0 8px ${TONE[tone]}` }} />
+      {children}
+    </span>
+  );
+}
+
+/** Podium places called out of three, as three lamps. */
+export function Hits({ n }: { n: number }) {
+  return (
+    <span className="inline-flex gap-1" role="img" aria-label={`${n} of 3 podium places called`}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={cn("size-2.5 rounded-full", i < n ? "bg-foreground" : "border border-white/25")} />
+      ))}
+    </span>
+  );
+}
+
+export function Sparkline({ values, reference, className }: { values: number[]; reference?: number[]; className?: string }) {
+  const all = [...values, ...(reference ?? [])];
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const W = 120;
+  const H = 36;
+  const pts = (v: number[]) => v.map((y, i) => `${(i / Math.max(1, v.length - 1)) * W},${H - 3 - ((y - lo) / (hi - lo || 1)) * (H - 6)}`).join(" ");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className={cn("h-9 w-full", className)} preserveAspectRatio="none" aria-hidden>
+      {reference && <polyline points={pts(reference)} fill="none" stroke="var(--dim)" strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+      <polyline points={pts(values)} fill="none" stroke="var(--foreground)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** A horizontal bar for a 0–1 share. Resizes smoothly when the value changes. */
+export function Meter({ value, color = "var(--foreground)", className }: { value: number; color?: string; className?: string }) {
+  return (
+    <div className={cn("h-2 overflow-hidden rounded-full bg-white/[0.06]", className)}>
+      <motion.div
+        className="h-full rounded-full"
+        style={{ background: color }}
+        initial={false}
+        animate={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
+        transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+      />
+    </div>
   );
 }
