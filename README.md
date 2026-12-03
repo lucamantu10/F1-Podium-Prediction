@@ -17,6 +17,12 @@ model that only knows what was known before the lights went out.
 - **Up to date.** New seasons come from the Jolpica API (the successor to Ergast), including a
   projected grid for the next race before qualifying.
 
+![Race page: starting grid, podium chances and the model against the result](docs/screenshots/race-page.png)
+
+| Next race | How it works | Calibration and feature importance |
+| --- | --- | --- |
+| ![Next race](docs/screenshots/next-race.png) | ![How it works](docs/screenshots/how-it-works.png) | ![Calibration](docs/screenshots/calibration-and-features.png) |
+
 ## Results
 
 Backtest over 270 races, 2014 to 2026, each season predicted without having seen it:
